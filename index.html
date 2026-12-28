@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.2.1 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -34,7 +34,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button disabled>▤ &nbsp; New Report</button>
   <button disabled>◷ &nbsp; Report History</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.2.0 · Phase 2</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.2.1 · Phase 2</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -58,15 +58,15 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
 </div>
 <div id="registration" style="display:none">
  <div class="formcard">
-  <h3>Register a new patient</h3><p class="intro">Complete the required fields. DIAGLOOP will generate a unique Patient ID and calculate age from date of birth.</p>
+  <h3>Register a new patient</h3><p class="intro">Complete the required fields. DIAGLOOP will generate a unique Patient ID and determine the age category from the age and unit entered.</p>
   <form id="patientform" autocomplete="off">
    <div class="grid">
     <div class="field"><label>Patient ID</label><input id="pid" readonly value="Assigned when saved"><span class="hint">Generated automatically when the record is saved.</span></div>
     <div class="field"><label>Date of registration</label><input id="regdate" readonly></div>
     <div class="field"><label for="name">Full name <span class="req">*</span></label><input id="name" required maxlength="120" placeholder="Enter patient's full name"></div>
     <div class="field"><label for="sex">Sex <span class="req">*</span></label><select id="sex" required><option value="">Select sex</option><option>Female</option><option>Male</option><option>Other / Not specified</option></select></div>
-    <div class="field"><label for="dob">Date of birth <span class="req">*</span></label><input id="dob" type="date" required><span class="hint">Age is calculated automatically.</span></div>
-    <div class="field"><label>Calculated age</label><div class="computed" id="age">Enter date of birth</div></div>
+    <div class="field"><label for="ageValue">Age <span class="req">*</span></label><input id="ageValue" type="number" min="0" step="1" required inputmode="numeric" placeholder="Enter age"></div>
+    <div class="field"><label for="ageUnit">Age unit <span class="req">*</span></label><select id="ageUnit" required><option value="">Select age unit</option><option value="days">Days</option><option value="weeks">Weeks</option><option value="months">Months</option><option value="years">Years</option></select><span class="hint">Choose the unit that matches the age entered.</span></div>
     <div class="field"><label>Age category</label><div class="computed" id="category">Not calculated</div></div>
     <div class="field"><label for="phone">Phone number <span class="req">*</span></label><input id="phone" type="tel" required maxlength="25" placeholder="e.g. 08012345678"></div>
     <div class="field full"><label for="address">Address (optional)</label><textarea id="address" maxlength="300" placeholder="Patient's address"></textarea></div>
@@ -76,9 +76,9 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
    <div class="buttons"><button class="btn primary" type="submit">Save patient record</button><button class="btn secondary" type="reset">Clear form</button></div>
   </form>
  </div>
- <div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, date of birth and phone number. If a possible match is found, you will be asked to review it.</div>
+ <div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, age, age unit and phone number. If a possible match is found, you will be asked to review it.</div>
 </div>
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.2.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.2.1</div>
 </section>
 </main>
 </div>
@@ -91,8 +91,8 @@ function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(D
 function getAll(){return new Promise((resolve,reject)=>{const r=database.transaction(STORE,'readonly').objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
 function getOne(id){return new Promise((resolve,reject)=>{const r=database.transaction(STORE,'readonly').objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function addPatient(p){return new Promise((resolve,reject)=>{const tx=database.transaction(STORE,'readwrite');tx.objectStore(STORE).add(p);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-function ageFrom(date){if(!date)return null;const dob=new Date(date+'T00:00:00'),now=new Date();if(isNaN(dob)||dob>now)return null;let y=now.getFullYear()-dob.getFullYear(),m=now.getMonth()-dob.getMonth(),d=now.getDate()-dob.getDate();if(d<0){m--;d+=new Date(now.getFullYear(),now.getMonth(),0).getDate()}if(m<0){y--;m+=12}const total=Math.floor((new Date(isoToday()+'T00:00:00')-dob)/86400000);let category=total<28?'Neonate':y<1?'Infant':y<12?'Child':y<18?'Adolescent':'Adult';let text=y+' year'+(y===1?'':'s');if(y===0)text=m+' month'+(m===1?'':'s');if(y===0&&m===0)text=d+' day'+(d===1?'':'s');else if(y>0&&m>0)text+=' '+m+' month'+(m===1?'':'s');return{text,y,m,d,category}}
-function updateAge(){const a=ageFrom(el('dob').value);el('age').textContent=a?a.text:(el('dob').value?'Invalid or future date':'Enter date of birth');el('category').textContent=a?a.category:'Not calculated';return a}
+function ageDetails(value,unit){if(value===''||!unit)return null;const n=Number(value);if(!Number.isInteger(n)||n<0)return null;if(n===0&&unit!=='days')return null;let days;if(unit==='days')days=n;else if(unit==='weeks')days=n*7;else if(unit==='months')days=n*30.4375;else if(unit==='years')days=n*365.2425;else return null;let category;if(days<=28)category='Neonate';else if(days<365.2425)category='Infant';else if(days<12*365.2425)category='Child';else if(days<18*365.2425)category='Adolescent';else category='Adult';const label=unit.charAt(0).toUpperCase()+unit.slice(1);return{value:n,unit,days,category,text:n+' '+(n===1?unit.slice(0,-1):unit),display:n+' '+(n===1?unit.slice(0,-1):unit)}}
+function updateAge(){const a=ageDetails(el('ageValue').value,el('ageUnit').value);el('category').textContent=a?a.category:'Select a valid age and unit';return a}
 function showMessage(t,c){el('message').textContent=t;el('message').className='message '+c}
 function normal(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')}
 function makeId(){return 'CHS-'+isoToday().replaceAll('-','')+'-'+String(Math.floor(Math.random()*900000)+100000)}
@@ -100,13 +100,13 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function refreshDashboard(){const list=await getAll();el('total').textContent=list.length;list.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));const recent=list.slice(0,5);el('recent').className=recent.length?'tablewrap':'empty';el('recent').innerHTML=recent.length?'<table class="table"><thead><tr><th>Patient ID</th><th>Name</th><th>Registered</th></tr></thead><tbody>'+recent.map(p=>'<tr><td>'+esc(p.patientId)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.registrationDate)+'</td></tr>').join('')+'</tbody></table>':'<strong>No patient records yet</strong><p>Register a patient to see the latest records here.</p>'}
 function openPage(p){const dash=p==='dashboard';el('dashboard').style.display=dash?'block':'none';el('registration').style.display=p==='registration'?'block':'none';el('title').textContent=dash?'Dashboard':'Patient Registration';el('subtitle').textContent=dash?'Facility overview and activity summary':'Create a new patient record';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(!dash){el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('message').className='message'}}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));document.querySelector('[data-openreg]').addEventListener('click',()=>openPage('registration'));
-el('dob').max=isoToday();el('dob').addEventListener('change',updateAge);el('dob').addEventListener('input',updateAge);
-el('patientform').addEventListener('reset',()=>setTimeout(()=>{el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('age').textContent='Enter date of birth';el('category').textContent='Not calculated';el('message').className='message'},0));
+el('ageValue').addEventListener('input',updateAge);el('ageUnit').addEventListener('change',updateAge);
+el('patientform').addEventListener('reset',()=>setTimeout(()=>{el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('category').textContent='Not calculated';el('message').className='message'},0));
 el('patientform').addEventListener('submit',async e=>{e.preventDefault();el('message').className='message';if(!database){showMessage('Local database is not ready. Reload and try again.','error');return}
- const name=el('name').value.trim(),sex=el('sex').value,dob=el('dob').value,phone=el('phone').value.trim(),age=ageFrom(dob);
- if(!name||!sex||!dob||!phone){showMessage('Please complete all required fields.','error');return}if(!age){showMessage('Enter a valid date of birth that is not in the future.','error');return}
- try{const list=await getAll(),matches=list.filter(p=>normal(p.name)===normal(name)&&p.dob===dob&&p.phone.replace(/\s+/g,'')===phone.replace(/\s+/g,''));if(matches.length&&!confirm('Possible duplicate found: '+matches[0].patientId+' — '+matches[0].name+'. Please check the existing record before proceeding. Continue with a new registration?'))return;
- let id=makeId();while(await getOne(id))id=makeId();const p={patientId:id,name,sex,dob,ageText:age.text,ageYears:age.y,ageMonths:age.m,ageDays:age.d,ageCategory:age.category,phone,address:el('address').value.trim(),clinicalInfo:el('clinical').value.trim(),registrationDate:isoToday(),createdAt:new Date().toISOString(),recordVersion:1};
+ const name=el('name').value.trim(),sex=el('sex').value,ageValue=el('ageValue').value,ageUnit=el('ageUnit').value,phone=el('phone').value.trim(),age=ageDetails(ageValue,ageUnit);
+ if(!name||!sex||ageValue===''||!ageUnit||!phone){showMessage('Please complete all required fields.','error');return}if(!age){showMessage('Enter a whole-number age of zero or more and select a valid age unit. Zero is accepted only with Days.','error');return}
+ try{const list=await getAll(),matches=list.filter(p=>normal(p.name)===normal(name)&&Number(p.ageValue)===age.value&&p.ageUnit===ageUnit&&p.phone.replace(/\s+/g,'')===phone.replace(/\s+/g,''));if(matches.length&&!confirm('Possible duplicate found: '+matches[0].patientId+' — '+matches[0].name+'. Please check the existing record before proceeding. Continue with a new registration?'))return;
+ let id=makeId();while(await getOne(id))id=makeId();const p={patientId:id,name,sex,ageValue:age.value,ageUnit,ageText:age.display,ageCategory:age.category,phone,address:el('address').value.trim(),clinicalInfo:el('clinical').value.trim(),registrationDate:isoToday(),createdAt:new Date().toISOString(),recordVersion:1};
  await addPatient(p);el('patientform').reset();el('pid').value='Assigned when saved';showMessage('Patient registered successfully. Patient ID: '+id+'. Keep this ID for future retrieval.','success');await refreshDashboard();
  }catch(err){console.error(err);showMessage('Could not save the patient record: '+(err.message||'Database error')+'. Do not repeatedly submit; check the dashboard first.','error')}
 });
