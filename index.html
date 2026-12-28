@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.3.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.3.1 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -34,7 +34,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button disabled>▤ &nbsp; New Report</button>
   <button disabled>◷ &nbsp; Report History</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.0 · Phase 3</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.1 · Phase 3</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -76,7 +76,9 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
    <div class="buttons"><button class="btn primary" type="submit">Save patient record</button><button class="btn secondary" type="reset">Clear form</button></div>
   </form>
  </div>
- <div id="patients" style="display:none">
+ <div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, age, age unit and phone number. If a possible match is found, you will be asked to review it.</div>
+</div>
+<div id="patients" style="display:none">
  <div class="formcard">
   <h3>Patient records</h3><p class="intro">Search registered patients by patient ID, full name or phone number. Select a record to view its profile and update details when necessary.</p>
   <div class="field" style="margin-top:18px"><label for="patientSearch">Search patient records</label><input id="patientSearch" type="search" placeholder="Enter patient ID, name or phone number" autocomplete="off"></div>
@@ -86,9 +88,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  </div>
  <div class="notice"><strong>Privacy reminder:</strong> Records are stored only in this browser on this device. This version has no login, encryption or cloud backup. Use fictional test records only.</div>
 </div>
-<div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, age, age unit and phone number. If a possible match is found, you will be asked to review it.</div>
-</div>
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.1</div>
 </section>
 </main>
 </div>
