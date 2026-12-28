@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.2.1 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.3.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -30,11 +30,11 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <nav class="nav">
   <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button>
   <button data-page="registration">＋ &nbsp; Registration</button>
-  <button disabled>♙ &nbsp; Patient Records</button>
+  <button data-page="patients">♙ &nbsp; Patient Records</button>
   <button disabled>▤ &nbsp; New Report</button>
   <button disabled>◷ &nbsp; Report History</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.2.1 · Phase 2</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.0 · Phase 3</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -50,10 +50,10 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  </div>
  <div class="columns">
   <div class="panel"><div class="panelhead">Recently registered patients</div><div id="recent" class="empty"><strong>No patient records yet</strong><p>Register a patient to see the latest records here.</p></div></div>
-  <div class="panel"><div class="panelhead">Quick actions</div><div class="actions"><button data-openreg>＋ Register a patient<small>Available now</small></button><button disabled>⌕ Find a patient<small>Coming in Phase 3</small></button><button disabled>▤ Prepare a report<small>Coming in Phase 4</small></button><button disabled>◷ Report history<small>Coming in Phase 7</small></button></div></div>
+  <div class="panel"><div class="panelhead">Quick actions</div><div class="actions"><button data-openreg>＋ Register a patient<small>Available now</small></button><button data-openpatients>⌕ Find a patient<small>Available now</small></button><button disabled>▤ Prepare a report<small>Coming in Phase 4</small></button><button disabled>◷ Report history<small>Coming in Phase 7</small></button></div></div>
  </div>
  <div class="panel" style="margin-top:16px"><div class="panelhead">Recently generated reports</div><div class="empty">No diagnostic reports yet<p>The reporting module will be introduced in a later phase.</p></div></div>
- <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 2 · PATIENT REGISTRATION</div></div>
+ <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 3 · PATIENT RECORDS</div></div>
  <div class="notice"><strong>Data protection:</strong> This development version stores records in this browser's local IndexedDB database. It has no login or encryption yet. Use fictional test records only. Do not enter real patient information.</div>
 </div>
 <div id="registration" style="display:none">
@@ -76,9 +76,19 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
    <div class="buttons"><button class="btn primary" type="submit">Save patient record</button><button class="btn secondary" type="reset">Clear form</button></div>
   </form>
  </div>
- <div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, age, age unit and phone number. If a possible match is found, you will be asked to review it.</div>
+ <div id="patients" style="display:none">
+ <div class="formcard">
+  <h3>Patient records</h3><p class="intro">Search registered patients by patient ID, full name or phone number. Select a record to view its profile and update details when necessary.</p>
+  <div class="field" style="margin-top:18px"><label for="patientSearch">Search patient records</label><input id="patientSearch" type="search" placeholder="Enter patient ID, name or phone number" autocomplete="off"></div>
+  <div class="heading"><h3 id="recordCount">Registered patients</h3><span>Records saved on this device</span></div>
+  <div id="patientList" class="tablewrap"><div class="empty">Loading patient records…</div></div>
+  <div id="patientProfile" style="margin-top:18px"></div>
+ </div>
+ <div class="notice"><strong>Privacy reminder:</strong> Records are stored only in this browser on this device. This version has no login, encryption or cloud backup. Use fictional test records only.</div>
 </div>
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.2.1</div>
+<div class="notice"><strong>Duplicate check:</strong> Before saving, DIAGLOOP checks for an existing patient with the same name, age, age unit and phone number. If a possible match is found, you will be asked to review it.</div>
+</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.0</div>
 </section>
 </main>
 </div>
@@ -91,6 +101,7 @@ function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(D
 function getAll(){return new Promise((resolve,reject)=>{const r=database.transaction(STORE,'readonly').objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
 function getOne(id){return new Promise((resolve,reject)=>{const r=database.transaction(STORE,'readonly').objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 function addPatient(p){return new Promise((resolve,reject)=>{const tx=database.transaction(STORE,'readwrite');tx.objectStore(STORE).add(p);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function updatePatient(p){return new Promise((resolve,reject)=>{const tx=database.transaction(STORE,'readwrite');tx.objectStore(STORE).put(p);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 function ageDetails(value,unit){if(value===''||!unit)return null;const n=Number(value);if(!Number.isInteger(n)||n<0)return null;if(n===0&&unit!=='days')return null;let days;if(unit==='days')days=n;else if(unit==='weeks')days=n*7;else if(unit==='months')days=n*30.4375;else if(unit==='years')days=n*365.2425;else return null;let category;if(days<=28)category='Neonate';else if(days<365.2425)category='Infant';else if(days<12*365.2425)category='Child';else if(days<18*365.2425)category='Adolescent';else category='Adult';const label=unit.charAt(0).toUpperCase()+unit.slice(1);return{value:n,unit,days,category,text:n+' '+(n===1?unit.slice(0,-1):unit),display:n+' '+(n===1?unit.slice(0,-1):unit)}}
 function updateAge(){const a=ageDetails(el('ageValue').value,el('ageUnit').value);el('category').textContent=a?a.category:'Select a valid age and unit';return a}
 function showMessage(t,c){el('message').textContent=t;el('message').className='message '+c}
@@ -98,8 +109,14 @@ function normal(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')
 function makeId(){return 'CHS-'+isoToday().replaceAll('-','')+'-'+String(Math.floor(Math.random()*900000)+100000)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function refreshDashboard(){const list=await getAll();el('total').textContent=list.length;list.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));const recent=list.slice(0,5);el('recent').className=recent.length?'tablewrap':'empty';el('recent').innerHTML=recent.length?'<table class="table"><thead><tr><th>Patient ID</th><th>Name</th><th>Registered</th></tr></thead><tbody>'+recent.map(p=>'<tr><td>'+esc(p.patientId)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.registrationDate)+'</td></tr>').join('')+'</tbody></table>':'<strong>No patient records yet</strong><p>Register a patient to see the latest records here.</p>'}
-function openPage(p){const dash=p==='dashboard';el('dashboard').style.display=dash?'block':'none';el('registration').style.display=p==='registration'?'block':'none';el('title').textContent=dash?'Dashboard':'Patient Registration';el('subtitle').textContent=dash?'Facility overview and activity summary':'Create a new patient record';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(!dash){el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('message').className='message'}}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));document.querySelector('[data-openreg]').addEventListener('click',()=>openPage('registration'));
+function openPage(p){const dash=p==='dashboard',reg=p==='registration',patients=p==='patients';el('dashboard').style.display=dash?'block':'none';el('registration').style.display=reg?'block':'none';el('patients').style.display=patients?'block':'none';el('title').textContent=dash?'Dashboard':reg?'Patient Registration':'Patient Records';el('subtitle').textContent=dash?'Facility overview and activity summary':reg?'Create a new patient record':'Search, view and update registered patient details';document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(reg){el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('message').className='message'}if(patients)renderPatients()}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));document.querySelector('[data-openreg]').addEventListener('click',()=>openPage('registration'));document.querySelector('[data-openpatients]').addEventListener('click',()=>openPage('patients'));
+
+function patientMatches(p,q){q=normal(q);return !q||normal(p.patientId).includes(q)||normal(p.name).includes(q)||normal(p.phone).includes(q)}
+async function renderPatients(){try{const q=el('patientSearch').value,list=(await getAll()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))),filtered=list.filter(p=>patientMatches(p,q));el('recordCount').textContent=filtered.length+' patient record'+(filtered.length===1?'':'s')+' found';el('patientList').innerHTML=filtered.length?'<table class="table"><thead><tr><th>Patient ID</th><th>Full name</th><th>Age</th><th>Sex</th><th>Phone</th><th>Action</th></tr></thead><tbody>'+filtered.map(p=>'<tr><td>'+esc(p.patientId)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.ageText||((p.ageValue??'')+' '+(p.ageUnit||'')))+'</td><td>'+esc(p.sex)+'</td><td>'+esc(p.phone)+'</td><td><button class="btn secondary" type="button" data-view="'+esc(p.patientId)+'">View profile</button></td></tr>').join('')+'</tbody></table>':'<div class="empty"><strong>'+(list.length?'No matching patient records':'No patient records yet')+'</strong><p>'+(list.length?'Try another name, Patient ID or phone number.':'Register a patient first. Saved records will appear here.')+'</p></div>';el('patientList').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showProfile(b.dataset.view)))}catch(err){el('patientList').textContent='Unable to load patient records. '+(err.message||'')}}
+async function showProfile(id){const p=await getOne(id);if(!p){el('patientProfile').innerHTML='<div class="notice">Patient record not found.</div>';return}el('patientProfile').innerHTML='<div class="panel"><div class="panelhead">Patient profile · '+esc(p.patientId)+'</div><div style="padding:17px"><div class="grid" style="margin-top:0"><div><span class="hint">Full name</span><p><strong>'+esc(p.name)+'</strong></p></div><div><span class="hint">Sex</span><p><strong>'+esc(p.sex)+'</strong></p></div><div><span class="hint">Age</span><p><strong>'+esc(p.ageText||((p.ageValue??'')+' '+(p.ageUnit||'')))+'</strong></p></div><div><span class="hint">Age category</span><p><strong>'+esc(p.ageCategory||'Not recorded')+'</strong></p></div><div><span class="hint">Phone number</span><p><strong>'+esc(p.phone)+'</strong></p></div><div><span class="hint">Registration date</span><p><strong>'+esc(p.registrationDate)+'</strong></p></div><div class="full"><span class="hint">Address</span><p>'+esc(p.address||'Not supplied')+'</p></div><div class="full"><span class="hint">Additional clinical information</span><p>'+esc(p.clinicalInfo||'None recorded')+'</p></div></div><div class="buttons"><button class="btn primary" type="button" id="editPatient">Edit patient details</button><button class="btn secondary" type="button" id="closeProfile">Close profile</button></div><div id="editArea"></div></div></div>';el('closeProfile').onclick=()=>el('patientProfile').innerHTML='';el('editPatient').onclick=()=>showEditForm(p)}
+function showEditForm(p){el('editArea').innerHTML='<form id="editForm" class="formcard" style="box-shadow:none;margin-top:15px"><h3>Update patient details</h3><div class="grid"><div class="field"><label>Full name *</label><input id="editName" required maxlength="120" value="'+esc(p.name)+'"></div><div class="field"><label>Sex *</label><select id="editSex" required><option '+(p.sex==='Female'?'selected':'')+'>Female</option><option '+(p.sex==='Male'?'selected':'')+'>Male</option><option '+(p.sex==='Other / Not specified'?'selected':'')+'>Other / Not specified</option></select></div><div class="field"><label>Age *</label><input id="editAge" type="number" min="0" step="1" required value="'+esc(p.ageValue)+'"></div><div class="field"><label>Age unit *</label><select id="editUnit" required>'+['days','weeks','months','years'].map(u=>'<option value="'+u+'" '+(p.ageUnit===u?'selected':'')+'>'+u[0].toUpperCase()+u.slice(1)+'</option>').join('')+'</select></div><div class="field"><label>Phone number *</label><input id="editPhone" required maxlength="25" value="'+esc(p.phone)+'"></div><div class="field full"><label>Address</label><textarea id="editAddress" maxlength="300">'+esc(p.address||'')+'</textarea></div><div class="field full"><label>Additional clinical information</label><textarea id="editClinical" maxlength="1000">'+esc(p.clinicalInfo||'')+'</textarea></div></div><div id="editMessage" class="message"></div><div class="buttons"><button class="btn primary" type="submit">Save changes</button><button class="btn secondary" id="cancelEdit" type="button">Cancel</button></div></form>';el('cancelEdit').onclick=()=>el('editArea').innerHTML='';el('editForm').onsubmit=async e=>{e.preventDefault();const age=ageDetails(el('editAge').value,el('editUnit').value);if(!age){el('editMessage').textContent='Enter a valid whole-number age and unit.';el('editMessage').className='message error';return}const updated={...p,name:el('editName').value.trim(),sex:el('editSex').value,ageValue:age.value,ageUnit:age.unit,ageText:age.display,ageCategory:age.category,phone:el('editPhone').value.trim(),address:el('editAddress').value.trim(),clinicalInfo:el('editClinical').value.trim(),updatedAt:new Date().toISOString()};if(!updated.name||!updated.phone){el('editMessage').textContent='Name and phone number are required.';el('editMessage').className='message error';return}try{await updatePatient(updated);await refreshDashboard();await renderPatients();await showProfile(updated.patientId)}catch(err){el('editMessage').textContent='Could not update record: '+(err.message||'Database error');el('editMessage').className='message error'}}}
+el('patientSearch').addEventListener('input',renderPatients);
 el('ageValue').addEventListener('input',updateAge);el('ageUnit').addEventListener('change',updateAge);
 el('patientform').addEventListener('reset',()=>setTimeout(()=>{el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('category').textContent='Not calculated';el('message').className='message'},0));
 el('patientform').addEventListener('submit',async e=>{e.preventDefault();el('message').className='message';if(!database){showMessage('Local database is not ready. Reload and try again.','error');return}
