@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102a43">
+  <title>DIAGLOOP BASIC | CONFIDANT HEALTHCARE SERVICES</title>
+  <style>
+    :root {
+      --navy: #102a43;
+      --navy-2: #173f5f;
+      --teal: #0f8b8d;
+      --teal-light: #e4f5f4;
+      --bg: #f3f6f9;
+      --white: #ffffff;
+      --text: #243b53;
+      --muted: #627d98;
+      --border: #d9e2ec;
+      --shadow: 0 4px 18px rgba(16, 42, 67, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .app-shell { min-height: 100vh; display: flex; }
+    .sidebar {
+      width: 250px;
+      flex: 0 0 250px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 22px 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand { padding: 5px 10px 24px; border-bottom: 1px solid rgba(255,255,255,.16); }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center; background: var(--teal);
+      font-weight: 800; font-size: 19px; margin-bottom: 12px;
+    }
+    .brand h1 { font-size: 19px; margin: 0 0 5px; letter-spacing: .5px; }
+    .brand p { margin: 0; color: #c6d7e5; font-size: 11px; line-height: 1.5; }
+    .nav-label {
+      color: #9fb3c8; text-transform: uppercase; letter-spacing: 1px;
+      font-size: 10px; font-weight: 700; margin: 24px 10px 9px;
+    }
+    .nav-button {
+      width: 100%; border: 0; background: transparent; color: #d9e2ec;
+      padding: 12px 11px; margin: 3px 0; border-radius: 8px;
+      text-align: left; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 11px;
+    }
+    .nav-button:hover, .nav-button.active { background: rgba(15,139,141,.23); color: white; }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+    .sidebar-footer {
+      margin-top: auto; padding: 16px 10px 0; border-top: 1px solid rgba(255,255,255,.16);
+      color: #b8c9d9; font-size: 11px; line-height: 1.6;
+    }
+    .main { min-width: 0; flex: 1; }
+    .topbar {
+      min-height: 76px; background: var(--white); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 30px; gap: 15px;
+    }
+    .topbar h2 { margin: 0; color: var(--navy); font-size: 19px; }
+    .topbar .subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px;
+      background: var(--teal-light); color: #087477; border-radius: 20px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #159b76; }
+    .content { padding: 28px 30px 40px; max-width: 1400px; margin: auto; }
+    .welcome {
+      background: linear-gradient(115deg, var(--navy), #1d5870);
+      color: white; padding: 25px 27px; border-radius: 13px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .welcome h3 { margin: 0 0 8px; font-size: 21px; }
+    .welcome p { margin: 0; color: #d5e5ee; font-size: 13px; line-height: 1.6; }
+    .welcome-tag {
+      border: 1px solid rgba(255,255,255,.35); padding: 10px 13px;
+      border-radius: 8px; color: #e6f4f5; font-size: 11px; white-space: nowrap;
+    }
+    .section-heading {
+      display: flex; justify-content: space-between; align-items: end;
+      margin: 27px 0 13px; gap: 12px;
+    }
+    .section-heading h3 { margin: 0; font-size: 15px; color: var(--navy); }
+    .section-heading span { color: var(--muted); font-size: 11px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 15px;
+    }
+    .stat-card {
+      background: white; border: 1px solid var(--border); border-radius: 11px;
+      padding: 17px; box-shadow: var(--shadow);
+    }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 9px; display: grid;
+      place-items: center; background: var(--teal-light); color: var(--teal); font-size: 16px;
+    }
+    .stat-value { font-size: 27px; font-weight: 700; color: var(--navy); margin-top: 13px; }
+    .stat-note { color: #829ab1; font-size: 10px; margin-top: 4px; }
+    .two-columns { display: grid; grid-template-columns: 1.15fr .85fr; gap: 16px; }
+    .panel {
+      background: white; border: 1px solid var(--border); border-radius: 11px;
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-header {
+      padding: 16px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .panel-header h3 { margin: 0; color: var(--navy); font-size: 13px; }
+    .panel-header span { color: var(--muted); font-size: 10px; }
+    .empty-state { padding: 30px 18px; text-align: center; }
+    .empty-icon {
+      margin: 0 auto 10px; width: 42px; height: 42px; border-radius: 50%;
+      background: #eef3f7; display: grid; place-items: center; color: #627d98; font-size: 19px;
+    }
+    .empty-state strong { display: block; color: var(--text); font-size: 12px; margin-bottom: 5px; }
+    .empty-state p { color: var(--muted); font-size: 11px; margin: 0; line-height: 1.5; }
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px; }
+    .action-button {
+      border: 1px solid var(--border); border-radius: 9px; padding: 13px 11px;
+      background: white; color: var(--navy); text-align: left; cursor: pointer;
+      font-size: 11px; font-weight: 700; line-height: 1.5;
+    }
+    .action-button:hover { border-color: var(--teal); background: #f5fbfb; }
+    .action-button span { display: block; font-size: 17px; margin-bottom: 6px; color: var(--teal); }
+    .facility-card {
+      margin-top: 17px; background: white; border: 1px solid var(--border);
+      border-radius: 11px; padding: 17px 19px; display: flex; justify-content: space-between;
+      gap: 20px; align-items: center;
+    }
+    .facility-card strong { color: var(--navy); font-size: 12px; }
+    .facility-card p { color: var(--muted); font-size: 10px; line-height: 1.6; margin: 5px 0 0; }
+    .phase-label {
+      background: #fff6df; color: #946200; padding: 7px 10px;
+      border-radius: 7px; font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+    .footer { text-align: center; color: #829ab1; font-size: 10px; padding: 22px 10px 0; }
+    .notice {
+      margin-top: 17px; border-left: 3px solid var(--teal); background: #eaf6f6;
+      padding: 11px 13px; color: #315e68; font-size: 11px; line-height: 1.55; border-radius: 4px;
+    }
+    @media (max-width: 900px) {
+      .sidebar { width: 205px; flex-basis: 205px; }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .two-columns { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .app-shell { display: block; }
+      .sidebar { width: 100%; padding: 12px; }
+      .brand { padding: 4px 7px 12px; display: flex; align-items: center; gap: 10px; }
+      .brand-mark { margin: 0; width: 36px; height: 36px; }
+      .brand h1 { font-size: 16px; }
+      .brand p { font-size: 10px; }
+      .nav-label { margin: 12px 5px 5px; }
+      .nav-list { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+      .nav-button { justify-content: center; flex-direction: column; gap: 3px; padding: 8px 3px; font-size: 10px; margin: 0; }
+      .nav-icon { font-size: 15px; }
+      .sidebar-footer { display: none; }
+      .topbar { padding: 13px 16px; min-height: 64px; }
+      .topbar h2 { font-size: 16px; }
+      .content { padding: 17px 13px 28px; }
+      .welcome { padding: 19px; }
+      .welcome h3 { font-size: 17px; }
+      .welcome-tag { display: none; }
+      .stats { gap: 9px; }
+      .stat-card { padding: 12px; }
+      .stat-value { font-size: 23px; }
+      .facility-card { align-items: flex-start; }
+      .phase-label { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div>
+          <h1>DIAGLOOP BASIC</h1>
+          <p>Every Request. Every Test. Every Result. Connected.</p>
+        </div>
+      </div>
+
+      <div class="nav-label">Main navigation</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-button active" type="button"><span class="nav-icon">▦</span>Dashboard</button>
+        <button class="nav-button" type="button" title="Available in Phase 2"><span class="nav-icon">＋</span>Registration</button>
+        <button class="nav-button" type="button" title="Available in Phase 3"><span class="nav-icon">♙</span>Patient Records</button>
+        <button class="nav-button" type="button" title="Available in Phase 4"><span class="nav-icon">▤</span>New Report</button>
+        <button class="nav-button" type="button" title="Available in Phase 7"><span class="nav-icon">◷</span>Report History</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>CONFIDANT HEALTHCARE SERVICES</strong><br>
+        Local-first diagnostic reporting application<br><br>
+        Version 0.1.0 · Phase 1
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2>Dashboard</h2>
+          <div class="subtitle">Facility overview and activity summary</div>
+        </div>
+        <div class="status"><span class="status-dot"></span> Interface ready</div>
+      </header>
+
+      <section class="content">
+        <div class="welcome">
+          <div>
+            <h3>Welcome to DIAGLOOP BASIC</h3>
+            <p>Patient registration and diagnostic reporting for<br>
+              CONFIDANT HEALTHCARE SERVICES.</p>
+          </div>
+          <div class="welcome-tag">Simple · Practical · Offline-first</div>
+        </div>
+
+        <div class="section-heading">
+          <h3>Facility overview</h3>
+          <span>Live database figures will appear from Phase 2 onward.</span>
+        </div>
+
+        <div class="stats">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Registered patients</span><span class="stat-icon">♙</span></div>
+            <div class="stat-value">0</div>
+            <div class="stat-note">Patient records saved</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Diagnostic reports</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value">0</div>
+            <div class="stat-note">All reports created</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Reports today</span><span class="stat-icon">◷</span></div>
+            <div class="stat-value">0</div>
+            <div class="stat-note">Prepared today</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-label">Pending reports</span><span class="stat-icon">!</span></div>
+            <div class="stat-value">0</div>
+            <div class="stat-note">Awaiting approval or release</div>
+          </article>
+        </div>
+
+        <div class="two-columns">
+          <section class="panel">
+            <div class="panel-header"><h3>Recently registered patients</h3><span>Latest records</span></div>
+            <div class="empty-state">
+              <div class="empty-icon">♙</div>
+              <strong>No patient records yet</strong>
+              <p>Patient registrations will appear here after Phase 2 is completed.</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header"><h3>Quick actions</h3><span>Application shortcuts</span></div>
+            <div class="quick-actions">
+              <button class="action-button" type="button"><span>＋</span>Register a patient<br><small>Coming in Phase 2</small></button>
+              <button class="action-button" type="button"><span>⌕</span>Find a patient<br><small>Coming in Phase 3</small></button>
+              <button class="action-button" type="button"><span>▤</span>Prepare a report<br><small>Coming in Phase 4</small></button>
+              <button class="action-button" type="button"><span>◷</span>Report history<br><small>Coming in Phase 7</small></button>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel" style="margin-top:16px">
+          <div class="panel-header"><h3>Recently generated reports</h3><span>Latest report activity</span></div>
+          <div class="empty-state">
+            <div class="empty-icon">▤</div>
+            <strong>No diagnostic reports yet</strong>
+            <p>Reports will appear here after the reporting module is implemented.</p>
+          </div>
+        </section>
+
+        <div class="facility-card">
+          <div>
+            <strong>CONFIDANT HEALTHCARE SERVICES</strong>
+            <p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>
+              confidanthealthcare@gmail.com<br>
+              09137125205 &nbsp;|&nbsp; 08188994154</p>
+          </div>
+          <div class="phase-label">PHASE 1 · FOUNDATION</div>
+        </div>
+
+        <div class="notice">
+          <strong>Development notice:</strong> This is the Phase 1 interface prototype. It does not yet register patients or store diagnostic records. Do not enter real patient information into this version.
+        </div>
+
+        <div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.1.0</div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
