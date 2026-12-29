@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.3.1 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.3.2 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -21,8 +21,28 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
 @media(max-width:900px){.side{width:205px;flex-basis:205px}.stats{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}}
 @media(max-width:620px){.shell{display:block}.side{width:100%;padding:12px}.brand{display:flex;align-items:center;gap:10px;padding:4px 7px 12px}.mark{margin:0;width:36px;height:36px}.brand h1{font-size:16px}.label{margin:12px 5px 5px}.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.nav button{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:8px 3px;font-size:10px;margin:0}.foot{display:none}.top{padding:13px 16px}.top h2{font-size:16px}.content{padding:17px 13px 28px}.hero{padding:19px}.hero h3{font-size:17px}.tag{display:none}.stats{gap:9px}.stat{padding:12px}.num{font-size:23px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.formcard{padding:16px}.facility{align-items:flex-start;flex-direction:column}.heading{align-items:flex-start;flex-direction:column}}
 
-#printArea{display:none}.report-sheet{background:#fff;color:#172b3a;padding:28px;max-width:900px;margin:0 auto;font-family:Arial,sans-serif}.report-head{text-align:center;border-bottom:2px solid #0f8b8d;padding-bottom:14px;margin-bottom:18px}.report-head h1{font-size:21px;margin:0 0 6px;color:#102a43}.report-head p{font-size:10px;line-height:1.5;margin:2px}.report-title{text-align:center;font-weight:bold;font-size:17px;letter-spacing:.5px;margin:18px 0}.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:16px 0}.report-meta div{font-size:12px;padding:7px 0;border-bottom:1px solid #d9e2ec}.report-meta strong{display:inline-block;min-width:115px;color:#334e68}.report-section{margin:18px 0}.report-section h3{font-size:13px;color:#102a43;border-bottom:1px solid #d9e2ec;padding-bottom:6px;margin-bottom:8px}.report-section p{font-size:12px;line-height:1.65;white-space:pre-wrap;margin:0}.signature{margin-top:55px;font-size:12px}.signature-line{display:inline-block;width:260px;border-bottom:1px solid #172b3a;height:20px;vertical-align:bottom}.report-foot{border-top:1px solid #d9e2ec;margin-top:35px;padding-top:8px;text-align:center;color:#627d98;font-size:9px}
-@media print{body.printing *{visibility:hidden!important}body.printing #printArea,body.printing #printArea *{visibility:visible!important}body.printing #printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:0;margin:0}.report-sheet{max-width:none;padding:12mm 14mm;box-shadow:none}}
+#printArea{display:none}.report-sheet{background:#fff;color:#172b3a;padding:28px;max-width:900px;margin:0 auto;font-family:Arial,sans-serif}.report-head{text-align:center;border-bottom:2px solid #0f8b8d;padding-bottom:14px;margin-bottom:18px}.report-head h1{font-size:21px;margin:0 0 6px;color:#102a43}.report-head p{font-size:10px;line-height:1.5;margin:2px}.report-title{text-align:center;font-weight:bold;font-size:17px;letter-spacing:.5px;margin:18px 0}.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:16px 0}.report-meta div{font-size:12px;padding:7px 0;border-bottom:1px solid #d9e2ec}.report-meta strong{display:inline-block;min-width:115px;color:#334e68}.report-section{margin:18px 0}.report-section h3{font-size:13px;color:#102a43;border-bottom:1px solid #d9e2ec;padding-bottom:6px;margin-bottom:8px}.report-section p{font-size:12px;line-height:1.65;white-space:pre-wrap;margin:0}.signature{margin-top:24px;font-size:11px;break-inside:avoid;page-break-inside:avoid}.signature-line{display:inline-block;width:260px;border-bottom:1px solid #172b3a;height:20px;vertical-align:bottom}.report-foot{border-top:1px solid #d9e2ec;margin-top:16px;padding-top:7px;text-align:center;color:#627d98;font-size:9px}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+ html,body{width:auto!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+ body.printing .shell{display:none!important}
+ body.printing #printArea{display:block!important;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+ body.printing #printArea *{visibility:visible!important}
+ body.printing .report-sheet{display:block!important;position:static!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;color:#172b3a!important;font-size:10pt!important;line-height:1.3!important;overflow:visible!important}
+ body.printing .report-head{padding-bottom:6px!important;margin-bottom:8px!important}
+ body.printing .report-head h1{font-size:16pt!important;margin:0 0 3px!important}
+ body.printing .report-head p{font-size:8.5pt!important;line-height:1.3!important;margin:2px 0!important}
+ body.printing .report-title{font-size:13pt!important;margin:9px 0!important}
+ body.printing .report-meta{grid-template-columns:1fr 1fr!important;gap:4px 14px!important;margin:8px 0!important}
+ body.printing .report-meta div{font-size:9pt!important;padding:4px 0!important;break-inside:avoid!important}
+ body.printing .report-meta strong{min-width:88px!important}
+ body.printing .report-section{margin:9px 0!important;break-inside:avoid-page!important;page-break-inside:avoid!important}
+ body.printing .report-section h3{font-size:10pt!important;padding-bottom:3px!important;margin:0 0 4px!important}
+ body.printing .report-section p{font-size:9.5pt!important;line-height:1.35!important}
+ body.printing .signature{margin-top:18px!important;font-size:9.5pt!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ body.printing .signature-line{height:16px!important;width:220px!important}
+ body.printing .report-foot{margin-top:12px!important;padding-top:5px!important;font-size:8pt!important;break-inside:avoid!important}
+}
 </style>
 </head>
 <body>
@@ -37,7 +57,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="newreport">▤ &nbsp; New Report</button>
   <button data-page="history">◷ &nbsp; Report History</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.1 · Phase 3</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.2 · Phase 4</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -122,11 +142,11 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  </div>
  <div class="notice"><strong>Privacy reminder:</strong> Reports are stored locally in this browser on this device. This development version has no login, encryption or cloud backup. Use fictional test records only.</div>
 </div>
-<div id="printArea" aria-hidden="true"></div>
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.1</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.2</div>
 </section>
 </main>
 </div>
+<div id="printArea" aria-hidden="true"></div>
 <script>
 'use strict';
 const DB='DIAGLOOP_BASIC_DB',VERSION=2,STORE='patients',REPORTS='reports';let database=null;
@@ -161,7 +181,7 @@ async function loadReportPatients(){const patients=(await getAll()).sort((a,b)=>
 function showReportMessage(t,c){el('reportMessage').textContent=t;el('reportMessage').className='message '+c}
 function reportMarkup(r){return '<article class="report-sheet"><header class="report-head"><h1>CONFIDANT HEALTHCARE SERVICES</h1><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.</p><p>confidanthealthcare@gmail.com · 09137125205 | 08188994154</p></header><div class="report-title">DIAGNOSTIC REPORT</div><div class="report-meta"><div><strong>Report ID:</strong> '+esc(r.reportId)+'</div><div><strong>Report date:</strong> '+esc(r.reportDate)+'</div><div><strong>Patient name:</strong> '+esc(r.patientName)+'</div><div><strong>Patient ID:</strong> '+esc(r.patientId)+'</div><div><strong>Age:</strong> '+esc(r.patientAge)+'</div><div><strong>Sex:</strong> '+esc(r.patientSex)+'</div><div><strong>Service:</strong> '+esc(r.reportType)+'</div><div><strong>Investigation:</strong> '+esc(r.investigation)+'</div></div>'+(r.clinicalIndication?'<section class="report-section"><h3>CLINICAL INFORMATION / INDICATION</h3><p>'+esc(r.clinicalIndication)+'</p></section>':'')+'<section class="report-section"><h3>FINDINGS / RESULTS</h3><p>'+esc(r.findings)+'</p></section>'+(r.impression?'<section class="report-section"><h3>IMPRESSION / CONCLUSION</h3><p>'+esc(r.impression)+'</p></section>':'')+'<div class="signature"><strong>Reporting Scientist\'s Signature:</strong> <span class="signature-line"></span></div><footer class="report-foot">CONFIDANT HEALTHCARE SERVICES · DIAGLOOP BASIC</footer></article>'}
 function showReportPreview(r,target='reportProfile'){el(target).innerHTML='<div class="panel"><div class="panelhead">Report preview · '+esc(r.reportId)+'</div>'+reportMarkup(r)+'<div class="buttons" style="padding:0 17px 17px"><button class="btn primary" type="button" data-print-report="'+esc(r.reportId)+'">Print / Save as PDF</button><button class="btn secondary" type="button" data-close-report>Close preview</button></div></div>';el(target).querySelector('[data-print-report]').onclick=()=>printReport(r);el(target).querySelector('[data-close-report]').onclick=()=>el(target).innerHTML=''}
-function printReport(r){el('printArea').innerHTML=reportMarkup(r);document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');el('printArea').innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print();setTimeout(done,1200)}
+function printReport(r){const area=el('printArea');area.innerHTML=reportMarkup(r);document.body.classList.add('printing');let cleaned=false;const done=()=>{if(cleaned)return;cleaned=true;document.body.classList.remove('printing');area.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);window.print();setTimeout(done,60000)}
 el('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!database){showReportMessage('Local database is not ready. Reload and try again.','error');return}const patient=await getOne(el('reportPatient').value);if(!patient){showReportMessage('Select a valid registered patient.','error');return}const investigation=el('investigation').value.trim(),findings=el('findings').value.trim(),reportDate=el('reportDate').value;if(!investigation||!findings||!reportDate){showReportMessage('Complete the required report fields.','error');return}try{let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();const r={reportId,patientId:patient.patientId,patientName:patient.name,patientAge:patient.ageText||((patient.ageValue??'')+' '+(patient.ageUnit||'')),patientSex:patient.sex,reportDate,reportType:el('reportType').value,investigation,clinicalIndication:el('clinicalIndication').value.trim(),findings,impression:el('impression').value.trim(),createdAt:new Date().toISOString()};await addReport(r);await refreshDashboard();el('reportForm').reset();setTimeout(()=>{el('reportDate').value=isoToday();showReportMessage('Report saved successfully. Report ID: '+reportId+'. Review the preview below before printing.','success');showReportPreview(r,'newReportPreview')},0)}catch(err){console.error(err);showReportMessage('Could not save report: '+(err.message||'Database error'),'error')}});
 el('reportForm').addEventListener('reset',()=>setTimeout(()=>{if(el('reportDate'))el('reportDate').value=isoToday();if(el('reportMessage'))el('reportMessage').className='message'},0));
 function reportMatches(r,q){q=normal(q);return !q||normal(r.reportId).includes(q)||normal(r.patientId).includes(q)||normal(r.patientName).includes(q)||normal(r.investigation).includes(q)}
