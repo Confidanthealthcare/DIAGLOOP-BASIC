@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.4.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.5.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -58,7 +58,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="history">◷ &nbsp; Report History</button>
    <button data-page="backup">⇩ &nbsp; Backup &amp; Recovery</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.4.0 · Phase 5</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.5.0 · Phase 6</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -77,7 +77,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <div class="panel"><div class="panelhead">Quick actions</div><div class="actions"><button data-openreg>＋ Register a patient<small>Available now</small></button><button data-openpatients>⌕ Find a patient<small>Available now</small></button><button data-openreport>▤ Prepare a report<small>Available now</small></button><button data-openhistory>◷ Report history<small>Available now</small></button></div></div>
  </div>
  <div class="panel" style="margin-top:16px"><div class="panelhead">Recently generated reports</div><div id="recentReports" class="empty">No diagnostic reports yet<p>Saved reports will appear here.</p></div></div>
- <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 5 · BACKUP & RECOVERY</div></div>
+ <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 6 · STRUCTURED REPORTING</div></div>
  <div class="notice"><strong>Data protection:</strong> This development version stores patient records and reports in this browser's local IndexedDB database. It has no login or encryption yet. Use fictional test records only. Do not enter real patient information.</div>
 </div>
 <div id="registration" style="display:none">
@@ -122,6 +122,19 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
     <div class="field"><label for="reportDate">Investigation/report date</label><input id="reportDate" type="date" required></div>
     <div class="field"><label for="reportType">Diagnostic service <span class="req">*</span></label><select id="reportType" required><option value="">Select service</option><option>Laboratory</option><option>Ultrasound</option><option>ECG</option><option>ECHO</option><option>Other</option></select></div>
     <div class="field full"><label for="investigation">Investigation requested <span class="req">*</span></label><input id="investigation" required maxlength="180" placeholder="e.g. Full Blood Count, Abdominal Ultrasound, ECG"></div>
+    <div class="field"><label for="templateCategory">Reporting category</label><select id="templateCategory"><option value="">Choose a category (optional)</option><option>Haematology</option><option>Clinical Chemistry</option><option>Hormonal Profile</option><option>Thyroid Function Tests (TFT)</option><option>Serology / Immunology</option><option>Microbiology</option><option>Culture &amp; Sensitivity</option><option>Parasitology</option><option>Urinalysis</option><option>Ultrasound</option><option>ECG</option><option>ECHO</option><option>Other</option></select></div>
+    <div class="field"><label for="templateTest">Suggested investigation / profile</label><select id="templateTest"><option value="">Select category first</option></select><span class="hint">You can still edit the Investigation requested field above.</span></div>
+    <div class="field full" id="structuredTemplate" style="display:none">
+      <div class="panel" style="padding:15px">
+        <div class="panelhead" style="padding:0 0 12px;border:0">Structured result entry</div>
+        <div class="grid" style="margin-top:0">
+          <div class="field"><label for="specimen">Specimen</label><input id="specimen" placeholder="e.g. EDTA blood, serum, urine"></div>
+          <div class="field"><label for="method">Method / technique</label><input id="method" placeholder="Enter method or technique"></div>
+          <div class="field full"><label for="structuredResults">Results / observations</label><textarea id="structuredResults" style="min-height:150px" placeholder="Enter each parameter, result, unit and reference interval on a separate line. Example: Haemoglobin: 13.5 g/dL (12–16)"></textarea><span class="hint">Use the laboratory's validated method-specific reference intervals. Do not rely on pre-filled universal ranges.</span></div>
+          <div class="field full"><label for="labComment">Laboratory comments / organism identification / susceptibility (where applicable)</label><textarea id="labComment" placeholder="Add microscopy, organism identification, antibiotic susceptibility or other relevant comments"></textarea></div>
+        </div>
+      </div>
+    </div>
     <div class="field full"><label for="clinicalIndication">Clinical information / indication (optional)</label><textarea id="clinicalIndication" maxlength="1200" placeholder="Relevant clinical history or reason for investigation"></textarea></div>
     <div class="field full"><label for="findings">Findings / Results <span class="req">*</span></label><textarea id="findings" required maxlength="12000" style="min-height:180px" placeholder="Enter laboratory results, measurements, observations or diagnostic findings"></textarea></div>
     <div class="field full"><label for="impression">Impression / Conclusion</label><textarea id="impression" maxlength="4000" style="min-height:110px" placeholder="Enter the professional interpretation or conclusion"></textarea></div>
@@ -170,7 +183,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
 </div>
 
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.4.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.5.0</div>
 </section>
 </main>
 </div>
@@ -236,7 +249,63 @@ body{font-size:10pt;line-height:1.32}
  let printStarted=false;const doPrint=()=>{if(printStarted||w.closed)return;printStarted=true;try{w.focus();w.print()}catch(e){alert('Unable to open print preview. Please use the Share menu and choose Print.')}};
  w.onload=()=>setTimeout(doPrint,350);setTimeout(doPrint,900);
 }
-el('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!database){showReportMessage('Local database is not ready. Reload and try again.','error');return}const patient=await getOne(el('reportPatient').value);if(!patient){showReportMessage('Select a valid registered patient.','error');return}const investigation=el('investigation').value.trim(),findings=el('findings').value.trim(),reportDate=el('reportDate').value;if(!investigation||!findings||!reportDate){showReportMessage('Complete the required report fields.','error');return}try{let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();const r={reportId,patientId:patient.patientId,patientName:patient.name,patientAge:patient.ageText||((patient.ageValue??'')+' '+(patient.ageUnit||'')),patientSex:patient.sex,reportDate,reportType:el('reportType').value,investigation,clinicalIndication:el('clinicalIndication').value.trim(),findings,impression:el('impression').value.trim(),createdAt:new Date().toISOString()};await addReport(r);await refreshDashboard();el('reportForm').reset();setTimeout(()=>{el('reportDate').value=isoToday();showReportMessage('Report saved successfully. Report ID: '+reportId+'. Review the preview below before printing.','success');showReportPreview(r,'newReportPreview')},0)}catch(err){console.error(err);showReportMessage('Could not save report: '+(err.message||'Database error'),'error')}});
+
+const REPORT_TEMPLATES={
+ 'Haematology':['Full Blood Count (FBC)','ESR','PCV / Haematocrit','Haemoglobin','Peripheral Blood Film','Reticulocyte Count','Blood Group and Rh'],
+ 'Clinical Chemistry':['Liver Function Tests (LFT)','Renal Function Tests (RFT / EUCr)','Lipid Profile','Fasting Blood Glucose','Random Blood Glucose','HbA1c','Electrolytes','Uric Acid','Bilirubin','Calcium'],
+ 'Hormonal Profile':['FSH','LH','Prolactin','Progesterone','Oestradiol (E2)','Testosterone','β-hCG','AMH','Cortisol'],
+ 'Thyroid Function Tests (TFT)':['TSH','Free T3 (FT3)','Free T4 (FT4)','T3 and T4'],
+ 'Serology / Immunology':['Widal Test','H. pylori','HIV Screening','HBsAg','Anti-HCV','VDRL / RPR','CRP','Rheumatoid Factor'],
+ 'Microbiology':['Microscopy','Gram Stain','Wet Preparation','Sputum Microscopy','Organism Identification'],
+ 'Culture & Sensitivity':['Urine M/C/S','Stool Culture','Blood Culture','High Vaginal Swab (HVS) M/C/S','Endocervical Swab M/C/S','Wound Swab M/C/S','Semen Culture','Sputum Culture'],
+ 'Parasitology':['Malaria Parasite','Stool Ova and Parasites','Urine Parasites','Blood Parasite Examination'],
+ 'Urinalysis':['Routine Urinalysis','Urine Microscopy'],
+ 'Ultrasound':['Pelvic Ultrasound','Obstetric Ultrasound','Abdominal Ultrasound','Prostate Ultrasound','Renal / Urinary Tract Ultrasound','Transvaginal Ultrasound','Other Ultrasound'],
+ 'ECG':['12-lead ECG','Rhythm ECG'],
+ 'ECHO':['Echocardiography'],
+ 'Other':['Other investigation']
+};
+const categoryEl=el('templateCategory'),testEl=el('templateTest');
+categoryEl.addEventListener('change',()=>{
+ const category=categoryEl.value,items=REPORT_TEMPLATES[category]||[];
+ testEl.innerHTML='<option value="">Select investigation</option>'+items.map(x=>'<option>'+esc(x)+'</option>').join('');
+ el('structuredTemplate').style.display=category?'block':'none';
+ const specimen=el('specimen');
+ const defaults={
+  'Haematology':'EDTA whole blood','Clinical Chemistry':'Serum / plasma','Hormonal Profile':'Serum','Thyroid Function Tests (TFT)':'Serum',
+  'Serology / Immunology':'Serum','Microbiology':'As appropriate to test','Culture & Sensitivity':'Appropriate clinical specimen',
+  'Parasitology':'As appropriate to test','Urinalysis':'Urine','Ultrasound':'Not applicable','ECG':'Not applicable','ECHO':'Not applicable'
+ };
+ specimen.value=defaults[category]||'';
+});
+testEl.addEventListener('change',()=>{
+ if(testEl.value){el('investigation').value=testEl.value;}
+ const category=categoryEl.value;
+ const placeholders={
+  'Haematology':'Enter parameter: result, unit and laboratory reference interval.',
+  'Clinical Chemistry':'Enter analyte: result, unit and laboratory reference interval.',
+  'Hormonal Profile':'Enter hormone: result, unit and laboratory reference interval.',
+  'Thyroid Function Tests (TFT)':'Enter TSH / FT3 / FT4 results, units and laboratory reference intervals.',
+  'Microbiology':'Enter specimen quality, microscopy findings, Gram reaction and organism identification as applicable.',
+  'Culture & Sensitivity':'Enter culture result, organism isolated, colony count where applicable, and antimicrobial susceptibility with interpretation.',
+  'Ultrasound':'Enter technique, organ-by-organ findings, measurements and impression.',
+  'ECG':'Enter rate, rhythm, axis, PR, QRS, QT/QTc, ST–T findings and interpretation.'
+ };
+ el('structuredResults').placeholder=placeholders[category]||'Enter results and observations.';
+});
+
+el('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!database){showReportMessage('Local database is not ready. Reload and try again.','error');return}const patient=await getOne(el('reportPatient').value);if(!patient){showReportMessage('Select a valid registered patient.','error');return}const investigation=el('investigation').value.trim(),baseFindings=el('findings').value.trim(),reportDate=el('reportDate').value;
+ const category=el('templateCategory').value,templateTest=el('templateTest').value;
+ const specimen=el('specimen').value.trim(),method=el('method').value.trim();
+ const structuredResults=el('structuredResults').value.trim(),labComment=el('labComment').value.trim();
+ const structuredParts=[];
+ if(category)structuredParts.push('REPORTING CATEGORY: '+category);
+ if(templateTest)structuredParts.push('SELECTED PROFILE / TEST: '+templateTest);
+ if(specimen)structuredParts.push('SPECIMEN: '+specimen);
+ if(method)structuredParts.push('METHOD / TECHNIQUE: '+method);
+ if(structuredResults)structuredParts.push('STRUCTURED RESULTS / OBSERVATIONS:\\n'+structuredResults);
+ if(labComment)structuredParts.push('LABORATORY COMMENTS:\\n'+labComment);
+ const findings=[baseFindings,...structuredParts].filter(Boolean).join('\\n\\n');if(!investigation||!findings||!reportDate){showReportMessage('Complete the required report fields.','error');return}try{let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();const r={reportId,patientId:patient.patientId,patientName:patient.name,patientAge:patient.ageText||((patient.ageValue??'')+' '+(patient.ageUnit||'')),patientSex:patient.sex,reportDate,reportType:el('reportType').value,investigation,clinicalIndication:el('clinicalIndication').value.trim(),findings,impression:el('impression').value.trim(),createdAt:new Date().toISOString()};await addReport(r);await refreshDashboard();el('reportForm').reset();el('structuredTemplate').style.display='none';el('templateTest').innerHTML='<option value="">Select category first</option>';setTimeout(()=>{el('reportDate').value=isoToday();showReportMessage('Report saved successfully. Report ID: '+reportId+'. Review the preview below before printing.','success');showReportPreview(r,'newReportPreview')},0)}catch(err){console.error(err);showReportMessage('Could not save report: '+(err.message||'Database error'),'error')}});
 el('reportForm').addEventListener('reset',()=>setTimeout(()=>{if(el('reportDate'))el('reportDate').value=isoToday();if(el('reportMessage'))el('reportMessage').className='message'},0));
 function reportMatches(r,q){q=normal(q);return !q||normal(r.reportId).includes(q)||normal(r.patientId).includes(q)||normal(r.patientName).includes(q)||normal(r.investigation).includes(q)}
 async function renderReportHistory(){const q=el('reportSearch').value,reports=(await getAllReports()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))),filtered=reports.filter(r=>reportMatches(r,q));el('reportCount').textContent=filtered.length+' report'+(filtered.length===1?'':'s')+' found';el('reportList').innerHTML=filtered.length?'<table class="table"><thead><tr><th>Report ID</th><th>Patient</th><th>Investigation</th><th>Date</th><th>Action</th></tr></thead><tbody>'+filtered.map(r=>'<tr><td>'+esc(r.reportId)+'</td><td>'+esc(r.patientName)+'</td><td>'+esc(r.investigation)+'</td><td>'+esc(r.reportDate)+'</td><td><button class="btn secondary" type="button" data-open-saved-report="'+esc(r.reportId)+'">View report</button></td></tr>').join('')+'</tbody></table>':'<div class="empty"><strong>'+(reports.length?'No matching reports':'No diagnostic reports yet')+'</strong><p>'+(reports.length?'Try another search term.':'Saved reports will appear here.')+'</p></div>';el('reportList').querySelectorAll('[data-open-saved-report]').forEach(b=>b.addEventListener('click',async()=>{const r=await getOneReport(b.dataset.openSavedReport);if(r)showReportPreview(r,'reportProfile')}))}
@@ -269,7 +338,7 @@ async function downloadCompleteBackup(){
   const backup={
    format:'DIAGLOOP_BASIC_BACKUP',
    formatVersion:1,
-   applicationVersion:'0.4.0',
+   applicationVersion:'0.5.0',
    facility:'CONFIDANT HEALTHCARE SERVICES',
    exportedAt:new Date().toISOString(),
    patients:patients,
