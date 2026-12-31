@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.3.9 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.4.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -56,8 +56,9 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="patients">♙ &nbsp; Patient Records</button>
   <button data-page="newreport">▤ &nbsp; New Report</button>
   <button data-page="history">◷ &nbsp; Report History</button>
+   <button data-page="backup">⇩ &nbsp; Backup &amp; Recovery</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.3.9 · Phase 4</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.4.0 · Phase 5</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -76,7 +77,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <div class="panel"><div class="panelhead">Quick actions</div><div class="actions"><button data-openreg>＋ Register a patient<small>Available now</small></button><button data-openpatients>⌕ Find a patient<small>Available now</small></button><button data-openreport>▤ Prepare a report<small>Available now</small></button><button data-openhistory>◷ Report history<small>Available now</small></button></div></div>
  </div>
  <div class="panel" style="margin-top:16px"><div class="panelhead">Recently generated reports</div><div id="recentReports" class="empty">No diagnostic reports yet<p>Saved reports will appear here.</p></div></div>
- <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 4 · REPORTING</div></div>
+ <div class="facility"><div><strong>CONFIDANT HEALTHCARE SERVICES</strong><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.<br>confidanthealthcare@gmail.com<br>09137125205 | 08188994154</p></div><div class="phase">PHASE 5 · BACKUP & RECOVERY</div></div>
  <div class="notice"><strong>Data protection:</strong> This development version stores patient records and reports in this browser's local IndexedDB database. It has no login or encryption yet. Use fictional test records only. Do not enter real patient information.</div>
 </div>
 <div id="registration" style="display:none">
@@ -142,7 +143,34 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  </div>
  <div class="notice"><strong>Privacy reminder:</strong> Reports are stored locally in this browser on this device. This development version has no login, encryption or cloud backup. Use fictional test records only.</div>
 </div>
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.3.9</div>
+
+<div id="backup" style="display:none">
+ <div class="formcard">
+  <h3>Backup &amp; Recovery</h3>
+  <p class="intro">Export patient records and diagnostic reports into one backup file, or restore records from a previously downloaded DIAGLOOP backup.</p>
+  <div class="stats" style="margin-top:18px">
+   <div class="stat"><small>Patient records</small><div class="num" id="backupPatientCount">—</div></div>
+   <div class="stat"><small>Diagnostic reports</small><div class="num" id="backupReportCount">—</div></div>
+  </div>
+  <div class="buttons">
+   <button class="btn primary" type="button" id="downloadBackup">Download complete backup</button>
+  </div>
+  <div style="height:1px;background:var(--line);margin:22px 0"></div>
+  <h3 style="font-size:16px">Restore from backup</h3>
+  <p class="intro">Choose a DIAGLOOP JSON backup file. Existing records with the same Patient ID or Report ID will be kept; only missing records will be added.</p>
+  <div class="field" style="margin-top:15px">
+   <label for="backupFile">Select backup file (.json)</label>
+   <input id="backupFile" type="file" accept=".json,application/json">
+  </div>
+  <div class="buttons">
+   <button class="btn secondary" type="button" id="restoreBackup">Validate and restore backup</button>
+  </div>
+  <div id="backupMessage" class="message" role="status"></div>
+ </div>
+ <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
+</div>
+
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.4.0</div>
 </section>
 </main>
 </div>
@@ -167,7 +195,7 @@ function normal(s){return String(s||'').trim().toLowerCase().replace(/\s+/g,' ')
 function makeId(){return 'CHS-'+isoToday().replaceAll('-','')+'-'+String(Math.floor(Math.random()*900000)+100000)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function refreshDashboard(){const list=await getAll();el('total').textContent=list.length;list.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));const recent=list.slice(0,5);el('recent').className=recent.length?'tablewrap':'empty';el('recent').innerHTML=recent.length?'<table class="table"><thead><tr><th>Patient ID</th><th>Name</th><th>Registered</th></tr></thead><tbody>'+recent.map(p=>'<tr><td>'+esc(p.patientId)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.registrationDate)+'</td></tr>').join('')+'</tbody></table>':'<strong>No patient records yet</strong><p>Register a patient to see the latest records here.</p>';const reports=await getAllReports();reports.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));el('reportTotal').textContent=reports.length;el('reportsToday').textContent=reports.filter(r=>r.reportDate===isoToday()).length;el('pendingReports').textContent='0';const rr=reports.slice(0,5);el('recentReports').className=rr.length?'tablewrap':'empty';el('recentReports').innerHTML=rr.length?'<table class="table"><thead><tr><th>Report ID</th><th>Patient</th><th>Investigation</th><th>Date</th></tr></thead><tbody>'+rr.map(r=>'<tr><td>'+esc(r.reportId)+'</td><td>'+esc(r.patientName)+'</td><td>'+esc(r.investigation)+'</td><td>'+esc(r.reportDate)+'</td></tr>').join('')+'</tbody></table>':'No diagnostic reports yet<p>Saved reports will appear here.</p>'}
-function openPage(p){const pages=['dashboard','registration','patients','newreport','history'];pages.forEach(id=>{el(id).style.display=id===p?'block':'none'});const titles={dashboard:['Dashboard','Facility overview and activity summary'],registration:['Patient Registration','Create a new patient record'],patients:['Patient Records','Search, view and update registered patient details'],newreport:['New Diagnostic Report','Prepare and print a diagnostic report'],history:['Report History','Retrieve previously saved diagnostic reports']};el('title').textContent=titles[p][0];el('subtitle').textContent=titles[p][1];document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(registrationPage(p)){el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('message').className='message'}if(p==='patients')renderPatients();if(p==='newreport')loadReportPatients();if(p==='history')renderReportHistory()}
+function openPage(p){const pages=['dashboard','registration','patients','newreport','history','backup'];pages.forEach(id=>{el(id).style.display=id===p?'block':'none'});const titles={dashboard:['Dashboard','Facility overview and activity summary'],registration:['Patient Registration','Create a new patient record'],patients:['Patient Records','Search, view and update registered patient details'],newreport:['New Diagnostic Report','Prepare and print a diagnostic report'],history:['Report History','Retrieve previously saved diagnostic reports'],backup:['Backup & Recovery','Protect and restore local patient and report records']};el('title').textContent=titles[p][0];el('subtitle').textContent=titles[p][1];document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(registrationPage(p)){el('regdate').value=isoToday();el('pid').value='Assigned when saved';el('message').className='message'}if(p==='patients')renderPatients();if(p==='newreport')loadReportPatients();if(p==='history')renderReportHistory();if(p==='backup')refreshBackupCounts()}
 function registrationPage(p){return p==='registration'}
 
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));document.querySelector('[data-openreg]').addEventListener('click',()=>openPage('registration'));document.querySelector('[data-openpatients]').addEventListener('click',()=>openPage('patients'));document.querySelector('[data-openreport]').addEventListener('click',()=>openPage('newreport'));document.querySelector('[data-openhistory]').addEventListener('click',()=>openPage('history'));
@@ -224,6 +252,94 @@ el('patientform').addEventListener('submit',async e=>{e.preventDefault();el('mes
  await addPatient(p);el('patientform').reset();el('pid').value='Assigned when saved';showMessage('Patient registered successfully. Patient ID: '+id+'. Keep this ID for future retrieval.','success');await refreshDashboard();
  }catch(err){console.error(err);showMessage('Could not save the patient record: '+(err.message||'Database error')+'. Do not repeatedly submit; check the dashboard first.','error')}
 });
+
+function backupMessage(text,kind){
+ const box=el('backupMessage');box.textContent=text;box.className='message '+kind;
+}
+async function refreshBackupCounts(){
+ try{
+  const patients=await getAll(),reports=await getAllReports();
+  el('backupPatientCount').textContent=patients.length;
+  el('backupReportCount').textContent=reports.length;
+ }catch(err){backupMessage('Could not read the local database: '+(err.message||'Unknown error'),'error')}
+}
+async function downloadCompleteBackup(){
+ try{
+  const patients=await getAll(),reports=await getAllReports();
+  const backup={
+   format:'DIAGLOOP_BASIC_BACKUP',
+   formatVersion:1,
+   applicationVersion:'0.4.0',
+   facility:'CONFIDANT HEALTHCARE SERVICES',
+   exportedAt:new Date().toISOString(),
+   patients:patients,
+   reports:reports
+  };
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  a.href=url;a.download='DIAGLOOP_BACKUP_'+stamp+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  backupMessage('Backup created successfully: '+patients.length+' patient record(s) and '+reports.length+' diagnostic report(s). Check your Downloads or Files app.','success');
+ }catch(err){backupMessage('Backup failed: '+(err.message||'Unknown error'),'error')}
+}
+function validPatientRecord(p){
+ return p&&typeof p==='object'&&typeof p.patientId==='string'&&p.patientId.trim()!==''&&typeof p.name==='string';
+}
+function validReportRecord(r){
+ return r&&typeof r==='object'&&typeof r.reportId==='string'&&r.reportId.trim()!==''&&typeof r.patientId==='string';
+}
+async function restoreCompleteBackup(){
+ const file=el('backupFile').files&&el('backupFile').files[0];
+ if(!file){backupMessage('Please select a DIAGLOOP JSON backup file first.','error');return}
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||parsed.format!=='DIAGLOOP_BASIC_BACKUP'||parsed.formatVersion!==1||
+     !Array.isArray(parsed.patients)||!Array.isArray(parsed.reports)){
+   throw new Error('This file is not a supported DIAGLOOP backup.');
+  }
+  if(!parsed.patients.every(validPatientRecord)||!parsed.reports.every(validReportRecord)){
+   throw new Error('The backup contains invalid or incomplete patient/report records. No data were restored.');
+  }
+  const currentPatients=await getAll(),currentReports=await getAllReports();
+  const patientIds=new Set(currentPatients.map(x=>x.patientId));
+  const reportIds=new Set(currentReports.map(x=>x.reportId));
+  const newPatients=parsed.patients.filter(x=>!patientIds.has(x.patientId));
+  const newReports=parsed.reports.filter(x=>!reportIds.has(x.reportId));
+  const duplicatePatients=parsed.patients.length-newPatients.length;
+  const duplicateReports=parsed.reports.length-newReports.length;
+  const ok=confirm(
+   'Backup validation successful.\\n\\n'+
+   'Records to add: '+newPatients.length+' patient(s), '+newReports.length+' report(s).\\n'+
+   'Existing records to keep unchanged: '+duplicatePatients+' patient(s), '+duplicateReports+' report(s).\\n\\n'+
+   'Continue with restoration?'
+  );
+  if(!ok)return;
+  await new Promise((resolve,reject)=>{
+   const tx=database.transaction([STORE,REPORTS],'readwrite');
+   const ps=tx.objectStore(STORE),rs=tx.objectStore(REPORTS);
+   newPatients.forEach(p=>ps.add(p));
+   newReports.forEach(r=>rs.add(r));
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error('Database transaction failed'));
+   tx.onabort=()=>reject(tx.error||new Error('Database transaction was cancelled'));
+  });
+  await refreshDashboard();
+  await refreshBackupCounts();
+  if(el('patients').style.display!=='none')await renderPatients();
+  if(el('history').style.display!=='none')await renderReportHistory();
+  backupMessage(
+   'Restore completed. Added '+newPatients.length+' patient(s) and '+newReports.length+
+   ' report(s). Existing records were not overwritten. Please verify the restored records.',
+   'success'
+  );
+ }catch(err){backupMessage('Restore not completed: '+(err.message||'Invalid backup file'),'error')}
+}
+el('downloadBackup').addEventListener('click',downloadCompleteBackup);
+el('restoreBackup').addEventListener('click',restoreCompleteBackup);
+
 (async()=>{try{await openDB();el('dbstatus').textContent='Local database ready';el('regdate').value=isoToday();await refreshDashboard()}catch(err){el('dbstatus').textContent='Database unavailable';console.error(err)}})();
 </script>
 </body></html>
