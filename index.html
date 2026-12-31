@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.5.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.6.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -58,7 +58,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="history">◷ &nbsp; Report History</button>
    <button data-page="backup">⇩ &nbsp; Backup &amp; Recovery</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.5.0 · Phase 6</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.6.0 · Phase 6</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -128,7 +128,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
       <div class="panel" style="padding:15px">
         <div class="panelhead" style="padding:0 0 12px;border:0">Structured result entry</div>
         <div class="grid" style="margin-top:0">
-          <div class="field"><label for="specimen">Specimen</label><input id="specimen" placeholder="e.g. EDTA blood, serum, urine"></div>
+          <div class="field"><label for="specimen">Specimen</label><span class="hint">Specimen guidance is a prompt; confirm collection requirements against the test method and laboratory SOP.</span><input id="specimen" placeholder="e.g. EDTA blood, serum, urine"></div>
           <div class="field"><label for="method">Method / technique</label><input id="method" placeholder="Enter method or technique"></div>
           <div class="field full"><label for="structuredResults">Results / observations</label><textarea id="structuredResults" style="min-height:150px" placeholder="Enter each parameter, result, unit and reference interval on a separate line. Example: Haemoglobin: 13.5 g/dL (12–16)"></textarea><span class="hint">Use the laboratory's validated method-specific reference intervals. Do not rely on pre-filled universal ranges.</span></div>
           <div class="field full"><label for="labComment">Laboratory comments / organism identification / susceptibility (where applicable)</label><textarea id="labComment" placeholder="Add microscopy, organism identification, antibiotic susceptibility or other relevant comments"></textarea></div>
@@ -183,7 +183,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
 </div>
 
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.5.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.6.0</div>
 </section>
 </main>
 </div>
@@ -260,38 +260,107 @@ const REPORT_TEMPLATES={
  'Culture & Sensitivity':['Urine M/C/S','Stool Culture','Blood Culture','High Vaginal Swab (HVS) M/C/S','Endocervical Swab M/C/S','Wound Swab M/C/S','Semen Culture','Sputum Culture'],
  'Parasitology':['Malaria Parasite','Stool Ova and Parasites','Urine Parasites','Blood Parasite Examination'],
  'Urinalysis':['Routine Urinalysis','Urine Microscopy'],
- 'Ultrasound':['Pelvic Ultrasound','Obstetric Ultrasound','Abdominal Ultrasound','Prostate Ultrasound','Renal / Urinary Tract Ultrasound','Transvaginal Ultrasound','Other Ultrasound'],
- 'ECG':['12-lead ECG','Rhythm ECG'],
- 'ECHO':['Echocardiography'],
+ 'Ultrasound':['Pelvic Ultrasound','Obstetric Ultrasound','Abdominal Ultrasound','Prostate Ultrasound','Renal / Urinary Tract Ultrasound','Transvaginal Ultrasound','Scrotal Ultrasound','Breast Ultrasound','Neck / Thyroid Ultrasound','Soft Tissue Ultrasound','Other Ultrasound'],
+ 'ECG':['Resting 12-lead ECG','Resting Rhythm ECG','Rest & Exercise ECG (Exercise Stress Test)'],
+ 'ECHO':['Transthoracic Echocardiography','Doppler Echocardiography','Other Echocardiography'],
  'Other':['Other investigation']
 };
 const categoryEl=el('templateCategory'),testEl=el('templateTest');
+const SPECIMEN_GUIDANCE={
+ 'Full Blood Count (FBC)':'EDTA whole blood',
+ 'ESR':'EDTA blood or citrate blood (according to method)',
+ 'PCV / Haematocrit':'EDTA whole blood',
+ 'Haemoglobin':'EDTA whole blood',
+ 'Peripheral Blood Film':'EDTA blood / fresh capillary blood',
+ 'Reticulocyte Count':'EDTA whole blood',
+ 'Blood Group and Rh':'EDTA whole blood',
+ 'Liver Function Tests (LFT)':'Serum / plasma',
+ 'Renal Function Tests (RFT / EUCr)':'Serum / plasma',
+ 'Lipid Profile':'Serum / plasma',
+ 'Fasting Blood Glucose':'Fluoride oxalate plasma (preferred) or serum per method',
+ 'Random Blood Glucose':'Fluoride oxalate plasma (preferred) or serum per method',
+ 'HbA1c':'EDTA whole blood',
+ 'Electrolytes':'Serum / plasma',
+ 'Uric Acid':'Serum / plasma',
+ 'Bilirubin':'Serum / plasma; protect from light',
+ 'Calcium':'Serum / plasma',
+ 'FSH':'Serum',
+ 'LH':'Serum',
+ 'Prolactin':'Serum',
+ 'Progesterone':'Serum',
+ 'Oestradiol (E2)':'Serum',
+ 'Testosterone':'Serum',
+ 'β-hCG':'Serum / urine (depending on assay)',
+ 'AMH':'Serum',
+ 'Cortisol':'Serum',
+ 'TSH':'Serum',
+ 'Free T3 (FT3)':'Serum',
+ 'Free T4 (FT4)':'Serum',
+ 'T3 and T4':'Serum',
+ 'Widal Test':'Serum',
+ 'H. pylori':'Serum / stool / other validated specimen depending on test kit',
+ 'HIV Screening':'Serum / plasma / whole blood according to approved kit',
+ 'HBsAg':'Serum / plasma / whole blood according to approved kit',
+ 'Anti-HCV':'Serum / plasma / whole blood according to approved kit',
+ 'VDRL / RPR':'Serum (or plasma if validated by method)',
+ 'CRP':'Serum / plasma',
+ 'Rheumatoid Factor':'Serum',
+ 'Microscopy':'Specify specimen: urine, stool, sputum, swab, body fluid, etc.',
+ 'Gram Stain':'Swab, aspirate, body fluid or other appropriate specimen',
+ 'Wet Preparation':'Fresh vaginal / urethral discharge or other indicated specimen',
+ 'Sputum Microscopy':'Fresh sputum in a clean, leak-proof container',
+ 'Organism Identification':'Pure isolated colony from culture or appropriate specimen',
+ 'Urine M/C/S':'Clean-catch midstream urine in a sterile, leak-proof container',
+ 'Stool Culture':'Fresh stool in a sterile, leak-proof container or approved transport medium',
+ 'Blood Culture':'Blood collected aseptically into appropriate blood culture bottles',
+ 'High Vaginal Swab (HVS) M/C/S':'High vaginal swab in appropriate transport medium',
+ 'Endocervical Swab M/C/S':'Endocervical swab in appropriate transport medium',
+ 'Wound Swab M/C/S':'Wound swab from cleaned/deep area in appropriate transport medium; aspirate preferred when suitable',
+ 'Semen Culture':'Fresh semen in a sterile, leak-proof container',
+ 'Sputum Culture':'Fresh deep-cough sputum in a sterile, leak-proof container',
+ 'Malaria Parasite':'EDTA whole blood or fresh capillary blood',
+ 'Stool Ova and Parasites':'Fresh stool in a clean, dry, leak-proof container',
+ 'Urine Parasites':'Fresh urine; collect at the recommended time for the suspected parasite',
+ 'Blood Parasite Examination':'EDTA whole blood or fresh capillary blood',
+ 'Routine Urinalysis':'Fresh clean-catch midstream urine in a clean, dry container',
+ 'Urine Microscopy':'Fresh clean-catch midstream urine in a clean, dry container'
+};
+const CATEGORY_SPECIMEN={
+ 'Haematology':'EDTA whole blood','Clinical Chemistry':'Serum / plasma','Hormonal Profile':'Serum',
+ 'Thyroid Function Tests (TFT)':'Serum','Serology / Immunology':'Specimen depends on assay kit',
+ 'Microbiology':'Specify the appropriate specimen for the test','Culture & Sensitivity':'Appropriate clinical specimen in a sterile container / suitable transport medium',
+ 'Parasitology':'Specify the appropriate specimen for the parasite','Urinalysis':'Fresh urine',
+ 'Ultrasound':'Not applicable','ECG':'Not applicable','ECHO':'Not applicable','Other':'Specify the appropriate specimen, if applicable'
+};
 categoryEl.addEventListener('change',()=>{
  const category=categoryEl.value,items=REPORT_TEMPLATES[category]||[];
  testEl.innerHTML='<option value="">Select investigation</option>'+items.map(x=>'<option>'+esc(x)+'</option>').join('');
  el('structuredTemplate').style.display=category?'block':'none';
- const specimen=el('specimen');
- const defaults={
-  'Haematology':'EDTA whole blood','Clinical Chemistry':'Serum / plasma','Hormonal Profile':'Serum','Thyroid Function Tests (TFT)':'Serum',
-  'Serology / Immunology':'Serum','Microbiology':'As appropriate to test','Culture & Sensitivity':'Appropriate clinical specimen',
-  'Parasitology':'As appropriate to test','Urinalysis':'Urine','Ultrasound':'Not applicable','ECG':'Not applicable','ECHO':'Not applicable'
- };
- specimen.value=defaults[category]||'';
-});
-testEl.addEventListener('change',()=>{
- if(testEl.value){el('investigation').value=testEl.value;}
- const category=categoryEl.value;
+ // Prevent a test selected under the previous category from remaining in the report.
+ el('investigation').value='';
+ el('specimen').value=CATEGORY_SPECIMEN[category]||'';
+ el('method').value='';
+ el('structuredResults').value='';
+ el('labComment').value='';
  const placeholders={
-  'Haematology':'Enter parameter: result, unit and laboratory reference interval.',
-  'Clinical Chemistry':'Enter analyte: result, unit and laboratory reference interval.',
-  'Hormonal Profile':'Enter hormone: result, unit and laboratory reference interval.',
+  'Haematology':'Enter each parameter, result, unit and laboratory reference interval.',
+  'Clinical Chemistry':'Enter each analyte, result, unit and laboratory reference interval.',
+  'Hormonal Profile':'Enter each hormone, result, unit and laboratory reference interval.',
   'Thyroid Function Tests (TFT)':'Enter TSH / FT3 / FT4 results, units and laboratory reference intervals.',
   'Microbiology':'Enter specimen quality, microscopy findings, Gram reaction and organism identification as applicable.',
   'Culture & Sensitivity':'Enter culture result, organism isolated, colony count where applicable, and antimicrobial susceptibility with interpretation.',
   'Ultrasound':'Enter technique, organ-by-organ findings, measurements and impression.',
-  'ECG':'Enter rate, rhythm, axis, PR, QRS, QT/QTc, ST–T findings and interpretation.'
+  'ECG':'Enter resting / exercise protocol as applicable, rate, rhythm, axis, intervals, ST–T findings and interpretation.',
+  'ECHO':'Enter cardiac chamber measurements, valves, Doppler findings, ventricular function and impression.'
  };
  el('structuredResults').placeholder=placeholders[category]||'Enter results and observations.';
+});
+testEl.addEventListener('change',()=>{
+ const selected=testEl.value;
+ if(selected){
+  el('investigation').value=selected;
+  el('specimen').value=SPECIMEN_GUIDANCE[selected]||CATEGORY_SPECIMEN[categoryEl.value]||'Specify appropriate specimen';
+ }
 });
 
 el('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!database){showReportMessage('Local database is not ready. Reload and try again.','error');return}const patient=await getOne(el('reportPatient').value);if(!patient){showReportMessage('Select a valid registered patient.','error');return}const investigation=el('investigation').value.trim(),baseFindings=el('findings').value.trim(),reportDate=el('reportDate').value;
@@ -338,7 +407,7 @@ async function downloadCompleteBackup(){
   const backup={
    format:'DIAGLOOP_BASIC_BACKUP',
    formatVersion:1,
-   applicationVersion:'0.5.0',
+   applicationVersion:'0.6.0',
    facility:'CONFIDANT HEALTHCARE SERVICES',
    exportedAt:new Date().toISOString(),
    patients:patients,
