@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.7.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.8.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -43,6 +43,14 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  body.printing .signature-line{height:22px!important;width:270px!important}
  body.printing .report-foot{margin-top:10mm!important;padding-top:9px!important;font-size:9pt!important;break-inside:avoid!important;page-break-inside:avoid!important}
 }
+
+.structured-result-table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:12px}
+.structured-result-table th,.structured-result-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
+.structured-result-table th{background:#eef3f7;font-weight:700}
+.structured-result-text{white-space:pre-wrap;line-height:1.45}
+.report-section p{white-space:pre-wrap;line-height:1.45}
+@media print{.structured-result-table{page-break-inside:avoid}.structured-result-table tr{page-break-inside:avoid}}
+
 </style>
 </head>
 <body>
@@ -58,7 +66,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="history">◷ &nbsp; Report History</button>
    <button data-page="backup">⇩ &nbsp; Backup &amp; Recovery</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.7.0 · Reporting Layout</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.8.0 · Reporting Layout</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -183,7 +191,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
 </div>
 
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.7.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.6.0</div>
 </section>
 </main>
 </div>
@@ -222,15 +230,37 @@ async function loadReportPatients(){const patients=(await getAll()).sort((a,b)=>
 function showReportMessage(t,c){el('reportMessage').textContent=t;el('reportMessage').className='message '+c}
 function reportMarkup(r){
  const s=r.structured||null;
+ // Older builds appended structured metadata to the free-text findings field.
+ // Remove that technical tail when rendering, while leaving the saved record untouched.
+ let cleanFindings=String(r.findings||'');
+ cleanFindings=cleanFindings.replace(/\s*(?:\\n|\n|\r\n)?REPORTING CATEGORY\s*:\s*[\s\S]*$/i,'').trim();
+
+ function structuredResultHTML(value){
+  if(!value)return '';
+  const lines=String(value).replace(/\\n/g,'\n').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const rows=[];
+  for(const line of lines){
+   if(/^(parameter|test|analyte)\s+(result|value)/i.test(line))continue;
+   let m=line.match(/^(.+?)\s*[:|]\s*(-?\d+(?:\.\d+)?)\s*([a-zA-Zµμ/%^0-9.]+)?$/);
+   if(!m)m=line.match(/^(.+?)\s{2,}(-?\d+(?:\.\d+)?)\s*([a-zA-Zµμ/%^0-9.]+)?$/);
+   if(m)rows.push({name:m[1].trim(),result:m[2],unit:m[3]||''});
+  }
+  if(rows.length){
+   return '<table class="table structured-result-table"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th></tr></thead><tbody>'+
+    rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.result)+'</td><td>'+esc(x.unit)+'</td></tr>').join('')+
+    '</tbody></table>';
+  }
+  return '<p class="structured-result-text">'+esc(value).replace(/\\n/g,'<br>')+'</p>';
+ }
  const structuredBlock=s?'<section class="report-section structured-report"><h3>INVESTIGATION DETAILS</h3>'+
   (s.category?'<p><strong>Reporting category:</strong> '+esc(s.category)+'</p>':'')+
   (s.templateTest?'<p><strong>Selected test / profile:</strong> '+esc(s.templateTest)+'</p>':'')+
   (s.specimen?'<p><strong>Specimen:</strong> '+esc(s.specimen)+'</p>':'')+
   (s.method?'<p><strong>Method / technique:</strong> '+esc(s.method)+'</p>':'')+
-  (s.results?'<div class="structured-results"><strong>STRUCTURED RESULTS / OBSERVATIONS</strong><p>'+esc(s.results)+'</p></div>':'')+
+  (s.results?'<div class="structured-results"><strong>STRUCTURED RESULTS / OBSERVATIONS</strong>'+structuredResultHTML(s.results)+'</div>':'')+
   (s.comments?'<div class="structured-comments"><strong>LABORATORY COMMENTS</strong><p>'+esc(s.comments)+'</p></div>':'')+
   '</section>':'';
- const findingsBlock=r.findings?'<section class="report-section"><h3>FINDINGS / RESULTS</h3><p>'+esc(r.findings)+'</p></section>':'';
+ const findingsBlock=cleanFindings?'<section class="report-section"><h3>FINDINGS / RESULTS</h3><p>'+esc(cleanFindings).replace(/\\n/g,'<br>')+'</p></section>':'';
  return '<article class="report-sheet"><header class="report-head"><h1>CONFIDANT HEALTHCARE SERVICES</h1><p>25 Agbado Oja–Abule Ijoko Road, Itoki, Ifo, Ogun State, Nigeria.</p><p>confidanthealthcare@gmail.com · 09137125205 | 08188994154</p></header><div class="report-title">DIAGNOSTIC REPORT</div><div class="report-meta"><div><strong>Report ID:</strong> '+esc(r.reportId)+'</div><div><strong>Report date:</strong> '+esc(r.reportDate)+'</div><div><strong>Patient name:</strong> '+esc(r.patientName)+'</div><div><strong>Patient ID:</strong> '+esc(r.patientId)+'</div><div><strong>Age:</strong> '+esc(r.patientAge)+'</div><div><strong>Sex:</strong> '+esc(r.patientSex)+'</div><div><strong>Service:</strong> '+esc(r.reportType)+'</div><div><strong>Investigation:</strong> '+esc(r.investigation)+'</div></div>'+(r.clinicalIndication?'<section class="report-section"><h3>CLINICAL INFORMATION / INDICATION</h3><p>'+esc(r.clinicalIndication)+'</p></section>':'')+structuredBlock+findingsBlock+(r.impression?'<section class="report-section"><h3>IMPRESSION / CONCLUSION</h3><p>'+esc(r.impression)+'</p></section>':'')+'<div class="signature"><strong>Reporting Scientist\'s Signature:</strong> <span class="signature-line"></span></div><footer class="report-foot">CONFIDANT HEALTHCARE SERVICES · DIAGLOOP BASIC</footer></article>'
 }
 function showReportPreview(r,target='reportProfile'){el(target).innerHTML='<div class="panel"><div class="panelhead">Report preview · '+esc(r.reportId)+'</div>'+reportMarkup(r)+'<div class="buttons" style="padding:0 17px 17px"><button class="btn primary" type="button" data-print-report="'+esc(r.reportId)+'">Print / Save as PDF</button><button class="btn secondary" type="button" data-close-report>Close preview</button></div></div>';el(target).querySelector('[data-print-report]').onclick=()=>printReport(r);el(target).querySelector('[data-close-report]').onclick=()=>el(target).innerHTML=''}
@@ -387,10 +417,8 @@ el('reportForm').addEventListener('submit',async e=>{
  const structured=(category||templateTest||specimen||method||structuredResults||labComment)?{
   category,templateTest,specimen,method,results:structuredResults,comments:labComment
  }:null;
- // Keep free-text findings separate from structured results to prevent duplicate display.
-  const findings=baseFindings;
-  const hasReportContent=Boolean(findings||structuredResults||labComment);
-  if(!investigation||!hasReportContent||!reportDate){showReportMessage('Enter the investigation, report date and at least one finding, structured result or laboratory comment.','error');return}
+ const findings=baseFindings || (structuredResults ? structuredResults : labComment);
+ if(!investigation||!findings||!reportDate){showReportMessage('Enter the investigation, report date and findings or structured results.','error');return}
  try{
   let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();
   const r={reportId,patientId:patient.patientId,patientName:patient.name,patientAge:patient.ageText||((patient.ageValue??'')+' '+(patient.ageUnit||'')),patientSex:patient.sex,reportDate,reportType:el('reportType').value,investigation,clinicalIndication:el('clinicalIndication').value.trim(),findings,impression:el('impression').value.trim(),structured,createdAt:new Date().toISOString()};
@@ -430,7 +458,7 @@ async function downloadCompleteBackup(){
   const backup={
    format:'DIAGLOOP_BASIC_BACKUP',
    formatVersion:1,
-   applicationVersion:'0.7.0',
+   applicationVersion:'0.6.0',
    facility:'CONFIDANT HEALTHCARE SERVICES',
    exportedAt:new Date().toISOString(),
    patients:patients,
