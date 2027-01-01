@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.6.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.7.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -183,7 +183,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
 </div>
 
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.6.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.7.0</div>
 </section>
 </main>
 </div>
@@ -387,8 +387,10 @@ el('reportForm').addEventListener('submit',async e=>{
  const structured=(category||templateTest||specimen||method||structuredResults||labComment)?{
   category,templateTest,specimen,method,results:structuredResults,comments:labComment
  }:null;
- const findings=baseFindings || (structuredResults ? structuredResults : labComment);
- if(!investigation||!findings||!reportDate){showReportMessage('Enter the investigation, report date and findings or structured results.','error');return}
+ // Keep free-text findings separate from structured results to prevent duplicate display.
+  const findings=baseFindings;
+  const hasReportContent=Boolean(findings||structuredResults||labComment);
+  if(!investigation||!hasReportContent||!reportDate){showReportMessage('Enter the investigation, report date and at least one finding, structured result or laboratory comment.','error');return}
  try{
   let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();
   const r={reportId,patientId:patient.patientId,patientName:patient.name,patientAge:patient.ageText||((patient.ageValue??'')+' '+(patient.ageUnit||'')),patientSex:patient.sex,reportDate,reportType:el('reportType').value,investigation,clinicalIndication:el('clinicalIndication').value.trim(),findings,impression:el('impression').value.trim(),structured,createdAt:new Date().toISOString()};
@@ -428,7 +430,7 @@ async function downloadCompleteBackup(){
   const backup={
    format:'DIAGLOOP_BASIC_BACKUP',
    formatVersion:1,
-   applicationVersion:'0.6.0',
+   applicationVersion:'0.7.0',
    facility:'CONFIDANT HEALTHCARE SERVICES',
    exportedAt:new Date().toISOString(),
    patients:patients,
