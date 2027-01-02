@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43">
-<title>DIAGLOOP BASIC v0.8.0 | CONFIDANT HEALTHCARE SERVICES</title>
+<title>DIAGLOOP BASIC v0.9.0 | CONFIDANT HEALTHCARE SERVICES</title>
 <style>
 :root{--navy:#102a43;--teal:#0f8b8d;--pale:#e4f5f4;--bg:#f3f6f9;--text:#243b53;--muted:#627d98;--line:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
@@ -51,7 +51,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
 .report-section p{white-space:pre-wrap;line-height:1.45}
 @media print{.structured-result-table{page-break-inside:avoid}.structured-result-table tr{page-break-inside:avoid}}
 
-</style>
+.parameter-editor{width:100%;min-width:680px;border-collapse:collapse;font-size:12px}.parameter-editor th,.parameter-editor td{border:1px solid #d9e2ec;padding:6px}.parameter-editor th{background:#eef3f7}.parameter-editor input{min-height:36px;padding:7px;font-size:12px}.flag-low,.flag-high{color:#b42318;font-weight:bold}.flag-normal{color:#087443;font-weight:bold}.flag-unverified{color:#627d98}</style>
 </head>
 <body>
 <div class="shell">
@@ -66,7 +66,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
   <button data-page="history">◷ &nbsp; Report History</button>
    <button data-page="backup">⇩ &nbsp; Backup &amp; Recovery</button>
  </nav>
- <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.8.0 · Reporting Layout</div>
+ <div class="foot"><strong>CONFIDANT HEALTHCARE SERVICES</strong><br>Local-first diagnostic reporting application<br><br>Version 0.9.0 · Reporting Layout</div>
 </aside>
 <main>
 <header class="top"><div><h2 id="title">Dashboard</h2><div class="sub" id="subtitle">Facility overview and activity summary</div></div><div class="status" id="dbstatus">Opening local database…</div></header>
@@ -138,7 +138,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
         <div class="grid" style="margin-top:0">
           <div class="field"><label for="specimen">Specimen</label><span class="hint">Specimen guidance is a prompt; confirm collection requirements against the test method and laboratory SOP.</span><input id="specimen" placeholder="e.g. EDTA blood, serum, urine"></div>
           <div class="field"><label for="method">Method / technique</label><input id="method" placeholder="Enter method or technique"></div>
-          <div class="field full"><label for="structuredResults">Results / observations</label><textarea id="structuredResults" style="min-height:150px" placeholder="Enter each parameter, result, unit and reference interval on a separate line. Example: Haemoglobin: 13.5 g/dL (12–16)"></textarea><span class="hint">Use the laboratory's validated method-specific reference intervals. Do not rely on pre-filled universal ranges.</span></div>
+          <div class="field full"><label>Investigation parameters and patient results</label><div class="hint">Select an investigation to load its standard parameters. Patient results, units and reference intervals are editable. Enter only intervals validated by your laboratory.</div><div id="parameterEditor" class="tablewrap" style="margin-top:8px"><div class="notice">Select an investigation to load its parameter template.</div></div><div class="buttons"><button class="btn secondary" type="button" id="addParameter">＋ Add parameter</button></div><div class="hint">Flags are calculated only for numeric results with a numeric interval. Verify intervals for method, age, sex and pregnancy status before releasing.</div><textarea id="structuredResults" style="display:none" aria-hidden="true"></textarea></div>
           <div class="field full"><label for="labComment">Laboratory comments / organism identification / susceptibility (where applicable)</label><textarea id="labComment" placeholder="Add microscopy, organism identification, antibiotic susceptibility or other relevant comments"></textarea></div>
         </div>
       </div>
@@ -191,7 +191,7 @@ main{min-width:0;flex:1}.top{background:white;border-bottom:1px solid var(--line
  <div class="notice"><strong>Important:</strong> Keep backup files in a secure location outside Safari, such as the iPad Files app and a second protected storage location. Restoring adds missing records and does not overwrite existing records. This feature does not provide encryption or user login.</div>
 </div>
 
-<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.6.0</div>
+<div class="footer">DIAGLOOP BASIC · CONFIDANT HEALTHCARE SERVICES · Version 0.9.0</div>
 </section>
 </main>
 </div>
@@ -257,7 +257,7 @@ function reportMarkup(r){
   (s.templateTest?'<p><strong>Selected test / profile:</strong> '+esc(s.templateTest)+'</p>':'')+
   (s.specimen?'<p><strong>Specimen:</strong> '+esc(s.specimen)+'</p>':'')+
   (s.method?'<p><strong>Method / technique:</strong> '+esc(s.method)+'</p>':'')+
-  (s.results?'<div class="structured-results"><strong>STRUCTURED RESULTS / OBSERVATIONS</strong>'+structuredResultHTML(s.results)+'</div>':'')+
+  (s.parameters&&s.parameters.length?'<div class="structured-results"><strong>INVESTIGATION RESULTS</strong><table class="table structured-result-table"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Reference interval</th><th>Flag</th></tr></thead><tbody>'+s.parameters.map(x=>{const f=getFlag(x.result,x.reference);return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.result)+'</td><td>'+esc(x.unit)+'</td><td>'+esc(x.reference)+'</td><td class="'+f[1]+'">'+f[0]+'</td></tr>'}).join('')+'</tbody></table></div>':'')+(s.results?'<div class="structured-results"><strong>STRUCTURED RESULTS / OBSERVATIONS</strong>'+structuredResultHTML(s.results)+'</div>':'')+
   (s.comments?'<div class="structured-comments"><strong>LABORATORY COMMENTS</strong><p>'+esc(s.comments)+'</p></div>':'')+
   '</section>':'';
  const findingsBlock=cleanFindings?'<section class="report-section"><h3>FINDINGS / RESULTS</h3><p>'+esc(cleanFindings).replace(/\\n/g,'<br>')+'</p></section>':'';
@@ -307,6 +307,17 @@ const REPORT_TEMPLATES={
  'ECHO':['Transthoracic Echocardiography','Doppler Echocardiography','Other Echocardiography'],
  'Other':['Other investigation']
 };
+const PARAMETER_TEMPLATES={"Full Blood Count (FBC)": [["Haemoglobin", "g/dL"], ["RBC", "×10^12/L"], ["PCV / Haematocrit", "%"], ["MCV", "fL"], ["MCH", "pg"], ["MCHC", "g/dL"], ["RDW", "%"], ["WBC", "×10^9/L"], ["Neutrophils", "%"], ["Lymphocytes", "%"], ["Monocytes", "%"], ["Eosinophils", "%"], ["Basophils", "%"], ["Platelets", "×10^9/L"]], "ESR": [["ESR", "mm/hr"]], "PCV / Haematocrit": [["PCV / Haematocrit", "%"]], "Haemoglobin": [["Haemoglobin", "g/dL"]], "Peripheral Blood Film": [["RBC morphology", ""], ["WBC morphology", ""], ["Platelet morphology", ""], ["Film comment", ""]], "Reticulocyte Count": [["Reticulocyte count", "%"]], "Blood Group and Rh": [["ABO group", ""], ["Rh(D) type", ""]], "Liver Function Tests (LFT)": [["ALT", "U/L"], ["AST", "U/L"], ["ALP", "U/L"], ["GGT", "U/L"], ["Total bilirubin", "µmol/L"], ["Direct bilirubin", "µmol/L"], ["Albumin", "g/L"], ["Total protein", "g/L"]], "Renal Function Tests (RFT / EUCr)": [["Urea", "mmol/L"], ["Creatinine", "µmol/L"], ["Sodium", "mmol/L"], ["Potassium", "mmol/L"], ["Chloride", "mmol/L"], ["Bicarbonate", "mmol/L"], ["eGFR", "mL/min/1.73m²"]], "Lipid Profile": [["Total cholesterol", "mmol/L"], ["HDL cholesterol", "mmol/L"], ["LDL cholesterol", "mmol/L"], ["Triglycerides", "mmol/L"], ["VLDL cholesterol", "mmol/L"], ["Non-HDL cholesterol", "mmol/L"]], "Fasting Blood Glucose": [["Fasting plasma glucose", "mmol/L"]], "Random Blood Glucose": [["Random plasma glucose", "mmol/L"]], "HbA1c": [["HbA1c", "%"], ["HbA1c (IFCC)", "mmol/mol"]], "Electrolytes": [["Sodium", "mmol/L"], ["Potassium", "mmol/L"], ["Chloride", "mmol/L"], ["Bicarbonate", "mmol/L"]], "Uric Acid": [["Uric acid", "µmol/L"]], "Bilirubin": [["Total bilirubin", "µmol/L"], ["Direct bilirubin", "µmol/L"], ["Indirect bilirubin", "µmol/L"]], "Calcium": [["Total calcium", "mmol/L"], ["Corrected calcium", "mmol/L"]], "FSH": [["FSH", "IU/L"]], "LH": [["LH", "IU/L"]], "Prolactin": [["Prolactin", "ng/mL"]], "Progesterone": [["Progesterone", "ng/mL"]], "Oestradiol (E2)": [["Oestradiol (E2)", "pg/mL"]], "Testosterone": [["Testosterone", "nmol/L"]], "β-hCG": [["β-hCG", "mIU/mL"]], "AMH": [["AMH", "ng/mL"]], "Cortisol": [["Cortisol", "µg/dL"]], "TSH": [["TSH", "mIU/L"]], "Free T3 (FT3)": [["Free T3 (FT3)", "pmol/L"]], "Free T4 (FT4)": [["Free T4 (FT4)", "pmol/L"]], "T3 and T4": [["Total T3", "nmol/L"], ["Total T4", "nmol/L"]], "CRP": [["C-reactive protein", "mg/L"]], "Rheumatoid Factor": [["Rheumatoid factor", "IU/mL"]], "Widal Test": [["S. Typhi O titre", ""], ["S. Typhi H titre", ""], ["S. Paratyphi A titre", ""], ["S. Paratyphi B titre", ""]], "H. pylori": [["H. pylori result", ""]], "HIV Screening": [["Screening assay result", ""]], "HBsAg": [["HBsAg result", ""]], "Anti-HCV": [["Anti-HCV result", ""]], "VDRL / RPR": [["VDRL / RPR result", ""]], "Microscopy": [["Specimen quality", ""], ["Microscopy findings", ""]], "Gram Stain": [["Gram reaction", ""], ["Cell morphology / arrangement", ""], ["Pus cells", "/HPF"], ["Epithelial cells", "/HPF"], ["Other findings", ""]], "Wet Preparation": [["Pus cells", "/HPF"], ["Epithelial cells", "/HPF"], ["Yeast cells", ""], ["Trichomonads", ""], ["Clue cells", ""], ["Other findings", ""]], "Sputum Microscopy": [["Microscopy finding", ""], ["AFB result (if requested)", ""]], "Organism Identification": [["Organism identified", ""], ["Identification method", ""]], "Urine M/C/S": [["Microscopy", ""], ["Culture result", ""], ["Organism isolated", ""], ["Colony count", "CFU/mL"], ["Antibiotic susceptibility", ""]], "Stool Culture": [["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Blood Culture": [["Culture result", ""], ["Organism isolated", ""], ["Time to positivity", ""], ["Antibiotic susceptibility", ""]], "High Vaginal Swab (HVS) M/C/S": [["Microscopy", ""], ["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Endocervical Swab M/C/S": [["Microscopy", ""], ["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Wound Swab M/C/S": [["Microscopy", ""], ["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Semen Culture": [["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Sputum Culture": [["Culture result", ""], ["Organism isolated", ""], ["Antibiotic susceptibility", ""]], "Malaria Parasite": [["Malaria parasite", ""], ["Species", ""], ["Parasite density", "parasites/µL"]], "Stool Ova and Parasites": [["Consistency", ""], ["Ova", ""], ["Cysts", ""], ["Trophozoites", ""], ["Helminths / larvae", ""], ["Other findings", ""]], "Urine Parasites": [["Parasite observed", ""], ["Other findings", ""]], "Blood Parasite Examination": [["Parasite observed", ""], ["Species", ""], ["Parasite density", "parasites/µL"]], "Routine Urinalysis": [["Colour", ""], ["Appearance", ""], ["Specific gravity", ""], ["pH", ""], ["Protein", ""], ["Glucose", ""], ["Ketones", ""], ["Blood", ""], ["Bilirubin", ""], ["Urobilinogen", ""], ["Nitrite", ""], ["Leukocyte esterase", ""]], "Urine Microscopy": [["RBC", "/HPF"], ["WBC", "/HPF"], ["Epithelial cells", "/HPF"], ["Casts", ""], ["Crystals", ""], ["Yeast cells", ""], ["Bacteria", ""], ["Other findings", ""]]};
+
+function parseInterval(v){const m=String(v||'').trim().match(/^(-?\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(-?\d+(?:\.\d+)?)$/i);return m?{lo:+m[1],hi:+m[2]}:null}
+function getFlag(result,reference){const n=String(result??'').trim(),v=Number(n),r=parseInterval(reference);if(!n||!Number.isFinite(v)||!r)return ['Not assessed','flag-unverified'];if(v<r.lo)return ['L','flag-low'];if(v>r.hi)return ['H','flag-high'];return ['N','flag-normal']}
+function renderParameterRows(rows){const box=el('parameterEditor');if(!box)return;box._rows=rows;if(!rows.length){box.innerHTML='<div class="notice">This investigation uses narrative reporting, or no parameter template is available. Add a parameter if required.</div>';return}
+box.innerHTML='<table class="parameter-editor"><thead><tr><th>Parameter</th><th>Patient result</th><th>Unit</th><th>Reference interval</th><th>Flag</th></tr></thead><tbody>'+rows.map((r,i)=>{const f=getFlag(r.result,r.reference);return '<tr><td><input data-i="'+i+'" data-k="name" value="'+esc(r.name)+'"></td><td><input data-i="'+i+'" data-k="result" value="'+esc(r.result)+'" placeholder="Enter result"></td><td><input data-i="'+i+'" data-k="unit" value="'+esc(r.unit)+'"></td><td><input data-i="'+i+'" data-k="reference" value="'+esc(r.reference)+'" placeholder="Validated interval"></td><td class="'+f[1]+'" data-flag="'+i+'">'+f[0]+'</td></tr>'}).join('')+'</tbody></table>';
+box.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{const row=rows[+inp.dataset.i];row[inp.dataset.k]=inp.value;const f=getFlag(row.result,row.reference),cell=box.querySelector('[data-flag="'+inp.dataset.i+'"]');cell.textContent=f[0];cell.className=f[1]}))}
+function currentParameterRows(){return el('parameterEditor')?el('parameterEditor')._rows||[]:[]}
+function loadParameterTemplate(test){renderParameterRows((PARAMETER_TEMPLATES[test]||[]).map(x=>({name:x[0],result:'',unit:x[1],reference:''})))}
+function addParameterRow(){const rows=currentParameterRows().slice();rows.push({name:'',result:'',unit:'',reference:''});renderParameterRows(rows)}
+
 const categoryEl=el('templateCategory'),testEl=el('templateTest');
 const SPECIMEN_GUIDANCE={
  'Full Blood Count (FBC)':'EDTA whole blood',
@@ -397,11 +408,13 @@ categoryEl.addEventListener('change',()=>{
  };
  el('structuredResults').placeholder=placeholders[category]||'Enter results and observations.';
 });
+el('addParameter').addEventListener('click',addParameterRow);
 testEl.addEventListener('change',()=>{
  const selected=testEl.value;
  if(selected){
   el('investigation').value=selected;
   el('specimen').value=SPECIMEN_GUIDANCE[selected]||CATEGORY_SPECIMEN[categoryEl.value]||'Specify appropriate specimen';
+  loadParameterTemplate(selected);
  }
 });
 
@@ -414,10 +427,11 @@ el('reportForm').addEventListener('submit',async e=>{
  const category=el('templateCategory').value,templateTest=el('templateTest').value;
  const specimen=el('specimen').value.trim(),method=el('method').value.trim();
  const structuredResults=el('structuredResults').value.trim(),labComment=el('labComment').value.trim();
+  const parameters=currentParameterRows().map(x=>({name:String(x.name||'').trim(),result:String(x.result||'').trim(),unit:String(x.unit||'').trim(),reference:String(x.reference||'').trim()})).filter(x=>x.name);
  const structured=(category||templateTest||specimen||method||structuredResults||labComment)?{
-  category,templateTest,specimen,method,results:structuredResults,comments:labComment
+  category,templateTest,specimen,method,results:structuredResults,comments:labComment,parameters
  }:null;
- const findings=baseFindings || (structuredResults ? structuredResults : labComment);
+ const findings=baseFindings || (parameters.some(x=>x.result)||structuredResults||labComment ? 'Structured investigation results recorded.' : '');
  if(!investigation||!findings||!reportDate){showReportMessage('Enter the investigation, report date and findings or structured results.','error');return}
  try{
   let reportId=makeReportId();while(await getOneReport(reportId))reportId=makeReportId();
@@ -458,7 +472,7 @@ async function downloadCompleteBackup(){
   const backup={
    format:'DIAGLOOP_BASIC_BACKUP',
    formatVersion:1,
-   applicationVersion:'0.6.0',
+   applicationVersion:'0.9.0',
    facility:'CONFIDANT HEALTHCARE SERVICES',
    exportedAt:new Date().toISOString(),
    patients:patients,
